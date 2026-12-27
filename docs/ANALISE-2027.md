@@ -25,7 +25,7 @@ A base é boa: React 19, TypeScript, Supabase com RLS, carregamento por rota, CI
 | # | Problema | Onde | O que fazer |
 | --- | --- | --- | --- |
 | 1 | **Dono muda o próprio plano (testado).** A regra `restaurants_owner_all` deixa o dono alterar qualquer coluna, inclusive `plan` | migração SQL | Tirar do usuário a permissão de escrever em `plan`, `subscription_status` e `current_period_end` |
-| 2 | **Limites de plano contornáveis (testado).** Inserir direto na tabela ignora `create_menu`, `create_category` e `create_product`. Um Free criou 11 cardápios e 2 restaurantes. Produto sem categoria não tem limite nem pela função oficial | migração SQL | Bloquear INSERT direto, criar `create_restaurant` e contar também os itens sem categoria |
+| 2 | **Limites de plano contornáveis (testado).** Inserir direto na tabela ignora `create_menu`, `create_category` e `create_product`. Um Free criou 10 cardápios e 2 restaurantes. Produto sem categoria não tem limite nem pela função oficial | migração SQL | Bloquear INSERT direto, criar `create_restaurant` e contar também os itens sem categoria |
 | 3 | **Restaurante novo nasce com zero cardápios (testado).** Em Categorias, o botão "Adicionar" fica desligado sem explicar. E o cardápio criado à mão nasce inativo, então o link público fica vazio | `createRestaurant`, `create_menu` | Criar um cardápio "Principal" já ativo junto com o restaurante |
 | 4 | **Dados internos públicos (testado).** Um visitante sem login lista todos os restaurantes com `user_id`, plano e status | `restaurants_public_select` | Expor só nome, slug e tema por uma view ou função |
 | 5 | **Não há recuperação de senha.** Quem esquece perde o acesso | `LoginPage` | Fluxo "Esqueci minha senha" e SMTP próprio no Supabase |
