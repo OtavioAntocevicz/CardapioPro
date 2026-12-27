@@ -6,7 +6,7 @@ Análise de dezembro de 2026. Os problemas de banco foram reproduzidos rodando o
 
 A base é boa: React 19, TypeScript, Supabase com RLS, carregamento por rota, CI, lint, testes e build passando.
 
-**Situação em 27/12/2026:** o código das P0 está pronto. Falta aplicar no Supabase e configurar o envio de email (veja "O que falta para valer"). A P1 foi reavaliada e reordenada.
+**Situação em 27/12/2026:** as P0 estão em produção. Falta configurar o envio de email (veja "O que falta"). A P1 foi reavaliada e reordenada.
 
 ## Como o projeto está montado
 
@@ -33,11 +33,15 @@ A base é boa: React 19, TypeScript, Supabase com RLS, carregamento por rota, CI
 
 As regras 1 a 4 têm testes que rodam as migrações reais em um Postgres em memória (`supabase/tests`).
 
-### O que falta para valer
+### No ar
 
-1. Publicar o site novo e, logo em seguida, rodar `20261227200000_p0_security_and_onboarding.sql` no SQL Editor. Nessa ordem: o site antigo para de abrir cardápios depois do SQL.
-2. No Supabase, liberar `/nova-senha` em Redirect URLs e configurar um SMTP próprio. Sem SMTP, [o Supabase só envia para membros da equipe](https://supabase.com/docs/guides/auth/auth-smtp).
-3. Preencher `src/config/legal.ts` e pedir uma revisão jurídica dos dois textos.
+O site e a migração estão em produção desde 27/12/2026. As próximas migrações são aplicadas pelo Supabase a cada merge na `main`.
+
+### O que falta
+
+1. Configurar um SMTP próprio no Supabase. Em 27/12/2026 os emails ainda saíam pelo remetente padrão, que [só envia para membros da equipe](https://supabase.com/docs/guides/auth/auth-smtp).
+2. Trocar o Site URL do Supabase, que está em `http://localhost:3000`, pelo endereço do site.
+3. Pedir uma revisão jurídica dos Termos e da Política de privacidade.
 
 ## P1 reavaliada
 
@@ -94,7 +98,7 @@ Custo fixo da etapa B: cerca de US$ 45 por mês (Supabase a partir de US$ 25 e V
 
 ## Ordem sugerida
 
-1. Colocar a P0 no ar (os três passos acima).
+1. Fechar as pendências da P0 (acima).
 2. Etapa A e teste com 2 ou 3 restaurantes reais no Free.
 3. Etapa B, usando o que o teste mostrar para fechar preço e limites.
 4. Primeiros clientes pagando por Pix.
