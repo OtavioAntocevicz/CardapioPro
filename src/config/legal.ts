@@ -1,7 +1,6 @@
 /**
  * Dados do responsável pelo CardápioPro, exibidos nos Termos e na Política de privacidade.
- * PREENCHER antes de divulgar o site: a LGPD exige identificar o responsável e um contato.
- * Enquanto estiverem `null`, as páginas indicam só o Suporte do painel.
+ * Campo `null` não aparece na página.
  */
 export const LEGAL: {
   updatedAt: string
@@ -11,7 +10,7 @@ export const LEGAL: {
   contactEmail: string | null
 } = {
   updatedAt: '27 de dezembro de 2026',
-  companyName: null,
+  companyName: 'Otavio Antocevicz',
   document: null,
-  contactEmail: null,
+  contactEmail: 'otavioantocevicz@gmail.com',
 }
