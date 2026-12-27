@@ -152,7 +152,15 @@ export function LandingPage() {
               Criar cardápio grátis
             </Link>
           </div>
-          <p className="text-sm text-brand-100">© {new Date().getFullYear()} CardápioPro</p>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-brand-100">
+            <Link to="/termos" className="underline-offset-4 hover:underline">
+              Termos de uso
+            </Link>
+            <Link to="/privacidade" className="underline-offset-4 hover:underline">
+              Privacidade
+            </Link>
+            <p>© {new Date().getFullYear()} CardápioPro</p>
+          </div>
         </div>
       </footer>
     </div>

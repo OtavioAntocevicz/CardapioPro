@@ -1,53 +1,77 @@
 # CardápioPro: análise para lançar em 2027
 
-Análise de dezembro de 2026. Os itens de banco marcados com **(testado)** foram reproduzidos rodando o SQL do projeto em um Postgres descartável.
+Análise de dezembro de 2026. Os problemas de banco foram reproduzidos rodando o SQL do projeto em um Postgres descartável.
 
 ## Resumo
 
-A base é boa: React 19, TypeScript, Supabase com RLS, carregamento por rota, CI, lint, testes e build passando. Mas **ainda não dá para cobrar de clientes**. Três motivos principais:
+A base é boa: React 19, TypeScript, Supabase com RLS, carregamento por rota, CI, lint, testes e build passando.
 
-1. qualquer lojista consegue se dar o plano Enterprise de graça;
-2. o restaurante novo nasce sem cardápio, e o cadastro trava;
-3. não existe cobrança: o preço do Pro ainda é "Em breve".
+**Situação em 27/12/2026:** o código das P0 está pronto. Falta aplicar no Supabase e configurar o envio de email (veja "O que falta para valer"). A P1 foi reavaliada e reordenada.
 
 ## Como o projeto está montado
 
 | Parte | O que é |
 | --- | --- |
-| Frontend | SPA Vite, 16 páginas, painel em `/app`, cardápio público em `/m/:slug` |
+| Frontend | SPA Vite, 20 páginas, painel em `/app`, cardápio público em `/m/:slug` |
 | Backend | Só Supabase (Auth, Postgres, Storage). As regras de negócio ficam em funções SQL |
 | Dados | `restaurants` → `menus` → `categories` → `products`, mais `platform_admins`, `admin_audit_logs` e `support_notifications` |
 | Planos | Free, Pro e Enterprise, alterados à mão pelo admin |
 | Hospedagem | Vercel (projeto `cardapio-pro`, plano Hobby) |
 
-## P0: resolver antes de abrir para clientes
+## P0: feita no código
 
-| # | Problema | Onde | O que fazer |
-| --- | --- | --- | --- |
-| 1 | **Dono muda o próprio plano (testado).** A regra `restaurants_owner_all` deixa o dono alterar qualquer coluna, inclusive `plan` | migração SQL | Tirar do usuário a permissão de escrever em `plan`, `subscription_status` e `current_period_end` |
-| 2 | **Limites de plano contornáveis (testado).** Inserir direto na tabela ignora `create_menu`, `create_category` e `create_product`. Um Free criou 10 cardápios e 2 restaurantes. Produto sem categoria não tem limite nem pela função oficial | migração SQL | Bloquear INSERT direto, criar `create_restaurant` e contar também os itens sem categoria |
-| 3 | **Restaurante novo nasce com zero cardápios (testado).** Em Categorias, o botão "Adicionar" fica desligado sem explicar. E o cardápio criado à mão nasce inativo, então o link público fica vazio | `createRestaurant`, `create_menu` | Criar um cardápio "Principal" já ativo junto com o restaurante |
-| 4 | **Dados internos públicos (testado).** Um visitante sem login lista todos os restaurantes com `user_id`, plano e status | `restaurants_public_select` | Expor só nome, slug e tema por uma view ou função |
-| 5 | **Não há recuperação de senha.** Quem esquece perde o acesso | `LoginPage` | Fluxo "Esqueci minha senha" e SMTP próprio no Supabase |
-| 6 | **Preço com milhar é salvo errado.** `1.234,50` vira `1,234` | `ProductsPage`, `handleSubmit` | Interpretar o formato brasileiro e cobrir com teste |
-| 7 | **Banco de produção a conferir.** O site aponta para o projeto `miqoudxeewqjmcfhuama`, que não aparece na conta Supabase conectada. Projetos gratuitos parados são pausados | Supabase | Confirmar que existe, está ativo e tem backup |
-| 8 | **Sem termos de uso e política de privacidade.** O sistema guarda email e WhatsApp | site | Publicar as duas páginas e um caminho para excluir a conta (LGPD) |
-
-## P1: necessário para vender
-
-| # | Item | Por quê |
+| # | Problema | Como ficou |
 | --- | --- | --- |
-| 9 | **Cobrança recorrente** (Pix e cartão) com webhook atualizando o plano | Hoje tudo é manual, e `current_period_end` não é verificado em lugar nenhum: plano vencido continua ativo |
-| 10 | **Definir o preço do Pro** e revisar os limites | Free tem no máximo 15 itens com categoria e Pro tem 50 por cardápio. É pouco para muitos restaurantes |
-| 11 | **Pedido pelo WhatsApp**: carrinho e mensagem pronta | É o recurso que mais aproxima o produto de uma venda para o restaurante |
-| 12 | **Dados do restaurante**: endereço, horário, telefone, "aberto agora" | O cardápio público só mostra o nome |
-| 13 | **Ordenar categorias e pratos** | A ordem é a de criação. Para subir um prato é preciso recriar |
-| 14 | **Enterprise vende 3 restaurantes, mas o painel só abre o primeiro** | Falta o seletor. Implementar ou tirar da tabela |
-| 15 | **Prévia do link no WhatsApp e Google** | Todo cardápio aparece como "CardápioPro", sem nome nem foto. Precisa de metadados gerados no servidor |
-| 16 | **Imagens**: compressão, limite de tamanho e de tipo no bucket, limpeza das antigas | Foto original de celular deixa o cardápio lento e gasta armazenamento |
-| 17 | **Hospedagem comercial** | O plano Hobby da Vercel é para uso não comercial. Cobrar exige o Pro ou outro provedor. Incluir domínio próprio |
-| 18 | **Atualizar dependências** | `npm audit`: 37 alertas, 5 em pacotes que vão para produção. Nem todos afetam este uso, mas há correção disponível. O CI usa Node 20, já sem suporte |
-| 19 | **Monitoramento de erros** | Hoje um erro no celular do cliente só vai para o console dele |
+| 1 | Dono mudava o próprio plano | O dono só grava nome, slug e tema. Plano, status e vencimento mudam apenas pela função de admin |
+| 2 | Limites de plano contornáveis | Sem INSERT direto nas tabelas. Itens sem categoria, troca de categoria e cadastros simultâneos também respeitam o limite. O tema, que é recurso pago, passou a ser barrado no banco para o Free |
+| 3 | Restaurante novo sem cardápio | Nasce com o cardápio "Principal" ativo. Quem já existia sem cardápio ganha um. Categorias e Produtos explicam o que fazer quando não há cardápio |
+| 4 | Dados internos públicos | Visitante lê só id, nome, slug e tema |
+| 5 | Sem recuperação de senha | Telas `/recuperar-senha` e `/nova-senha` |
+| 6 | `1.234,50` virava `1,234` | Lê o formato brasileiro e recusa valor ambíguo em vez de adivinhar |
+| 7 | Banco de produção a conferir | Localizado: projeto `cardapioPro`, ativo, com as colunas que a migração usa. Continua no Supabase |
+| 8 | Sem termos e privacidade | Páginas `/termos` e `/privacidade`, aceite no cadastro e exclusão de conta pelo Suporte |
+
+As regras 1 a 4 têm testes que rodam as migrações reais em um Postgres em memória (`supabase/tests`).
+
+### O que falta para valer
+
+1. Publicar o site novo e, logo em seguida, rodar `20261227200000_p0_security_and_onboarding.sql` no SQL Editor. Nessa ordem: o site antigo para de abrir cardápios depois do SQL.
+2. No Supabase, liberar `/nova-senha` em Redirect URLs e configurar um SMTP próprio. Sem SMTP, [o Supabase só envia para membros da equipe](https://supabase.com/docs/guides/auth/auth-smtp).
+3. Preencher `src/config/legal.ts` e pedir uma revisão jurídica dos dois textos.
+
+## P1 reavaliada
+
+O critério mudou de "o que falta no produto" para "o que impede o primeiro restaurante de pagar e continuar usando". Tamanho: P (pequeno), M (médio), G (grande).
+
+### Etapa A: antes de convidar restaurantes para testar
+
+| Item | Tam. | Mudança | Por quê |
+| --- | --- | --- | --- |
+| Domínio e email próprios, com confirmação de cadastro ligada | P | **Novo** | A recuperação de senha depende disso. Hoje a confirmação está desligada, e dá para criar conta com o email de outra pessoa |
+| Prévia do link com nome e foto do restaurante | M | **Subiu** | O link circula no WhatsApp, e hoje todos aparecem como "CardápioPro" |
+| Endereço, horário e telefone | M | Mantido | O cliente procura isso no cardápio, e o telefone é pré-requisito do pedido por WhatsApp |
+| Ordenar categorias e pratos | M | **Subiu** | Quem cadastra 20 itens esbarra nisso no primeiro dia |
+| Compressão e limite das fotos | P | **Subiu** | Foto original deixa o cardápio lento e consome o armazenamento gratuito |
+| Monitoramento de erros e dependências | P | **Subiu** | Sem isso, os problemas do teste passam despercebidos. Inclui atualizar os 5 pacotes de produção com alerta e o Node do CI |
+
+### Etapa B: antes de cobrar o primeiro cliente
+
+| Item | Tam. | Mudança | Por quê |
+| --- | --- | --- | --- |
+| Pedido pelo WhatsApp | G | Mantido | É o melhor argumento para o Pro. Vem depois do telefone e do horário |
+| Preço do Pro e limites novos | P | **Decisão sua** | Sugestão para testar: Free com 30 pratos no total, Pro sem limite prático. Contar por categoria confunde, e 50 pratos no Pro é pouco |
+| Vencimento do plano | P | **Novo, separado da cobrança** | `current_period_end` não é verificado: plano vencido continua ativo |
+| Supabase Pro | P | **Novo** | O gratuito [pausa por inatividade](https://supabase.com/pricing), e este projeto já foi pausado 4 vezes em 2026. O Pro inclui backup diário |
+| Vercel Pro | P | Mantido | O Hobby é [só para uso não comercial](https://vercel.com/docs/plans/hobby) |
+
+Custo fixo da etapa B: cerca de US$ 45 por mês (Supabase a partir de US$ 25 e Vercel US$ 20 por pessoa), sem impostos, domínio e email. O preço do Pro precisa partir daí.
+
+### Etapa C: quando a cobrança manual começar a pesar
+
+| Item | Tam. | Mudança | Por quê |
+| --- | --- | --- | --- |
+| Cobrança recorrente automática | G | **Desceu** | Os primeiros clientes podem pagar por Pix, com o plano liberado na tela de admin que já existe. Automatizar antes de validar o preço é retrabalho. Candidato: Asaas, que [oferece Pix Automático em assinaturas pela API](https://docs.asaas.com/docs/oferta-automática-de-pix-automático-em-assinaturas-via-api); comparar taxas antes |
+| Seletor de restaurantes do Enterprise | M | **Desceu** | Sem cliente pedindo, é melhor tirar o Enterprise da página de planos do que construir agora |
 
 ## P2: melhorias
 
@@ -58,8 +82,8 @@ A base é boa: React 19, TypeScript, Supabase com RLS, carregamento por rota, CI
 - Variações e adicionais (tamanho, borda, ponto da carne) e etiquetas de alérgenos, vegano e sem glúten.
 - Estatísticas: visitas ao cardápio e pratos mais vistos.
 - Dividir `CustomizationPage.tsx` (1.100 linhas).
-- Testes: hoje cobrem utilitários e poucos componentes. Faltam cadastro, criação de prato e regras do banco.
-- Uma migração por mudança, em vez de um arquivo SQL único.
+- Testes automáticos das telas de cadastro e criação de prato. As regras do banco já têm.
+- Excluir a conta sozinho, sem abrir chamado.
 
 ## P3: depois de ter clientes
 
@@ -70,11 +94,11 @@ A base é boa: React 19, TypeScript, Supabase com RLS, carregamento por rota, CI
 
 ## Ordem sugerida
 
-1. Itens 1 a 4 em uma migração única, com testes de banco.
-2. Itens 5 a 8, dependências e monitoramento.
-3. Teste com 2 ou 3 restaurantes reais no Free.
-4. WhatsApp, dados do restaurante e ordenação.
-5. Preço definido e cobrança no ar.
+1. Colocar a P0 no ar (os três passos acima).
+2. Etapa A e teste com 2 ou 3 restaurantes reais no Free.
+3. Etapa B, usando o que o teste mostrar para fechar preço e limites.
+4. Primeiros clientes pagando por Pix.
+5. Etapa C.
 
 ---
 

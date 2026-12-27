@@ -164,11 +164,11 @@ export function DashboardOverview() {
             <ol className="list-decimal space-y-1 pl-5 text-xs">
               <li>Abra o Supabase → SQL Editor → New query.</li>
               <li>
-                Cole o arquivo{' '}
+                Cole e rode, um por vez e em ordem de nome, os arquivos de{' '}
                 <code className="text-brand-700 dark:text-brand-300">
-                  supabase/migrations/20260507150000_full_schema_single_file.sql
+                  supabase/migrations
                 </code>{' '}
-                do projeto e rode (Run).
+                do projeto.
               </li>
               <li>
                 Confira em Table Editor se a tabela{' '}

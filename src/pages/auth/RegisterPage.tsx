@@ -75,6 +75,17 @@ export function RegisterPage() {
               {error}
             </p>
           ) : null}
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Ao criar a conta, você aceita os{' '}
+            <Link to="/termos" className="underline underline-offset-4">
+              Termos de uso
+            </Link>{' '}
+            e a{' '}
+            <Link to="/privacidade" className="underline underline-offset-4">
+              Política de privacidade
+            </Link>
+            .
+          </p>
           <Button type="submit" className="w-full py-3 text-base" loading={loading} disabled={loading}>
             Criar conta
           </Button>
