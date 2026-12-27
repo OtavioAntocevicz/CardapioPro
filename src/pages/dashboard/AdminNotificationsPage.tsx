@@ -46,7 +46,7 @@ export function AdminNotificationsPage() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">Notificações</h1>
+      <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Notificações</h1>
       <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
         Solicitações de plano e suporte enviadas pelos restaurantes.
       </p>

@@ -101,6 +101,19 @@ function RestaurantSettingsForm({ restaurant }: { restaurant: Restaurant }) {
           </div>
         </form>
       </Card>
+
+      <section className="mt-8 text-sm text-slate-600 dark:text-slate-400" aria-labelledby="delete-account">
+        <h2 id="delete-account" className="text-base font-semibold text-slate-900 dark:text-white">
+          Excluir conta e dados
+        </h2>
+        <p className="mt-1">
+          Peça a exclusão pelo{' '}
+          <Link to="/app/support" className="underline underline-offset-4">
+            Suporte
+          </Link>
+          . Apagamos o acesso, o restaurante, os cardápios e as fotos. Não dá para desfazer.
+        </p>
+      </section>
     </div>
   )
 }

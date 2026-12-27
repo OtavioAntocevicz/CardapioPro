@@ -48,13 +48,8 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout>
-      <div className="rounded-xl border border-slate-200/90 bg-white/90 p-6 shadow-lg shadow-slate-200/40 backdrop-blur dark:border-slate-800 dark:bg-slate-900/70 dark:shadow-black/30">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-white">Criar conta</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Comece a montar seu cardápio digital.
-        </p>
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+    <AuthLayout title="Criar conta" subtitle="Grátis para publicar seu primeiro cardápio.">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <Input
             type="email"
             name="email"
@@ -80,11 +75,22 @@ export function RegisterPage() {
               {error}
             </p>
           ) : null}
-          <Button type="submit" className="w-full" loading={loading} disabled={loading}>
-            Registrar
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Ao criar a conta, você aceita os{' '}
+            <Link to="/termos" className="underline underline-offset-4">
+              Termos de uso
+            </Link>{' '}
+            e a{' '}
+            <Link to="/privacidade" className="underline underline-offset-4">
+              Política de privacidade
+            </Link>
+            .
+          </p>
+          <Button type="submit" className="w-full py-3 text-base" loading={loading} disabled={loading}>
+            Criar conta
           </Button>
         </form>
-        <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+        <p className="mt-6 text-sm text-slate-600 dark:text-slate-400">
           Já tem conta?{' '}
           <Link
             to="/login"
@@ -93,7 +99,6 @@ export function RegisterPage() {
             Entrar
           </Link>
         </p>
-      </div>
     </AuthLayout>
   )
 }

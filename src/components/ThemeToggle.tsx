@@ -19,7 +19,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       onClick={toggle}
       title={`${label} — ${nextHint}`}
       aria-label={nextHint}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700/80 ${className}`}
+      className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700/80 ${className}`}
     >
       <Icon className="h-4 w-4" aria-hidden />
     </button>

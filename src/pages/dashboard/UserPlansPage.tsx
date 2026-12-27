@@ -45,7 +45,7 @@ export function UserPlansPage() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">Planos</h1>
+      <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Planos</h1>
       <p className="mt-1 max-w-2xl text-slate-600 dark:text-slate-400">
         Compare o que cada nível oferece. A assinatura paga (Pro e Enterprise) será integrada em breve; por
         enquanto o plano da sua conta pode ser ajustado pelo suporte ou pela equipe da plataforma.

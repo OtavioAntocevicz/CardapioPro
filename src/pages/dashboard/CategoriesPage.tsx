@@ -79,7 +79,7 @@ export function CategoriesPage() {
     )
   }
 
-  if (restaurantQuery.isError) {
+  if (restaurantQuery.isError || menusQuery.isError) {
     return (
       <p className="text-center text-red-600 dark:text-red-400">
         Não foi possível carregar seu restaurante. Atualize a página ou tente novamente.
@@ -97,6 +97,23 @@ export function CategoriesPage() {
           action={
             <Link to="/app" className={buttonClass('primary')}>
               Ir para início
+            </Link>
+          }
+        />
+      </div>
+    )
+  }
+
+  if (menusQuery.data?.length === 0) {
+    return (
+      <div className="mx-auto max-w-2xl">
+        <EmptyState
+          icon={Tags}
+          title="Crie um cardápio primeiro"
+          description="As categorias ficam dentro de um cardápio, e este restaurante ainda não tem nenhum."
+          action={
+            <Link to="/app/menus" className={buttonClass('primary')}>
+              Criar cardápio
             </Link>
           }
         />

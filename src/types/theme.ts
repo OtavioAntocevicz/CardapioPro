@@ -52,9 +52,9 @@ export interface RestaurantTheme {
 
 export const DEFAULT_RESTAURANT_THEME: RestaurantTheme = {
   enabled: false,
-  background_color: '#f8fafc',
+  background_color: '#f4f7f5',
   text_color: '',
-  accent_color: '#4f46e5',
+  accent_color: '#0f6a4b',
   font_family: 'dm_sans',
   heading_font_family: 'dm_sans',
   header_display: 'name',

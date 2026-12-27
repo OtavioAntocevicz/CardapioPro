@@ -3,7 +3,6 @@ import { Input } from '@/components/ui/Input'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { getSupabase } from '@/services/supabase'
 import { useAuthStore } from '@/store/authStore'
-import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 
@@ -35,8 +34,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout>
-      <CardSection title="Entrar" subtitle="Acesse o painel do seu restaurante.">
+    <AuthLayout title="Entrar" subtitle="Acesse o painel do seu restaurante.">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <Input
             type="email"
@@ -56,16 +54,22 @@ export function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          <Link
+            to="/recuperar-senha"
+            className="-mt-2 self-start py-1 text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+          >
+            Esqueci minha senha
+          </Link>
           {error ? (
             <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
               {error}
             </p>
           ) : null}
-          <Button type="submit" className="w-full" loading={loading}>
+          <Button type="submit" className="w-full py-3 text-base" loading={loading}>
             Entrar
           </Button>
         </form>
-        <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+        <p className="mt-6 text-sm text-slate-600 dark:text-slate-400">
           Não tem conta?{' '}
           <Link
             to="/register"
@@ -74,25 +78,6 @@ export function LoginPage() {
             Criar conta
           </Link>
         </p>
-      </CardSection>
     </AuthLayout>
-  )
-}
-
-function CardSection({
-  title,
-  subtitle,
-  children,
-}: {
-  title: string
-  subtitle: string
-  children: ReactNode
-}) {
-  return (
-    <div className="rounded-xl border border-slate-200/90 bg-white/90 p-6 shadow-lg shadow-slate-200/40 backdrop-blur dark:border-slate-800 dark:bg-slate-900/70 dark:shadow-black/30">
-      <h1 className="text-xl font-semibold text-slate-900 dark:text-white">{title}</h1>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>
-      <div className="mt-6">{children}</div>
-    </div>
   )
 }

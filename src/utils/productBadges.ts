@@ -25,10 +25,10 @@ export function getHighlightBadgeLabel(badge: ProductHighlightBadge): string | n
 export function badgeStyleClasses(style: ThemeBadgeStyle): string {
   switch (style) {
     case 'ribbon':
-      return 'rounded-sm px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shadow-sm'
+      return 'rounded-sm px-2 py-0.5 text-xs font-bold shadow-sm'
     case 'minimal':
-      return 'rounded px-1.5 py-0.5 text-[10px] font-medium opacity-90'
+      return 'rounded px-1.5 py-0.5 text-xs font-medium opacity-90'
     default:
-      return 'rounded-full px-2.5 py-0.5 text-[10px] font-semibold shadow-sm'
+      return 'rounded-full px-2.5 py-0.5 text-xs font-semibold shadow-sm'
   }
 }

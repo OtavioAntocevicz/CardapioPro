@@ -16,6 +16,9 @@ export interface Restaurant {
   theme?: unknown
 }
 
+/** O que o visitante do cardápio pode ler. */
+export type PublicRestaurant = Pick<Restaurant, 'id' | 'name' | 'slug' | 'theme'>
+
 export interface Menu {
   id: string
   restaurant_id: string

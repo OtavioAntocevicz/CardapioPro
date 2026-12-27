@@ -24,11 +24,22 @@ SaaS de cardápio digital para restaurantes: painel admin (categorias, produtos,
    - `VITE_SUPABASE_URL` — Project URL (`https://xxxx.supabase.co`)
    - `VITE_SUPABASE_ANON_KEY` — chave **anon** (JWT) do mesmo projeto
 
-3. No Supabase, execute o SQL (SQL Editor → colar e rodar **o arquivo inteiro**):
+3. No Supabase, execute os arquivos de `supabase/migrations/` (SQL Editor → colar e rodar **um arquivo inteiro por vez**, nesta ordem):
 
    - `supabase/migrations/20260507150000_full_schema_single_file.sql` — schema único (menus, planos, auditoria, tema `jsonb`, RLS etc.; compatível com projeto novo ou base já existente)
+   - `supabase/migrations/20261227200000_p0_security_and_onboarding.sql`: permissões, limites de plano no banco e cardápio inicial. Pode rodar mais de uma vez. Se reexecutar o primeiro arquivo, rode este de novo em seguida
 
-4. Em Authentication, habilite o provedor **Email** e ajuste URLs de redirect se necessário.
+4. Em Authentication:
+
+   - habilite o provedor **Email**;
+   - em **URL Configuration**, preencha **Site URL** e inclua em **Redirect URLs** `https://SEU-DOMINIO/nova-senha` e `http://localhost:5173/nova-senha`;
+   - configure um **SMTP próprio**. Sem ele, o Supabase só envia email para membros da equipe do projeto, e a recuperação de senha não chega aos clientes.
+
+5. Preencha `src/config/legal.ts` (responsável, CNPJ/CPF e email), usado nos Termos e na Política de privacidade.
+
+### Atualizar um banco que já está no ar
+
+Publique primeiro o site novo e rode o SQL novo logo depois. O site antigo lê todas as colunas de `restaurants` e deixa de abrir os cardápios públicos assim que a permissão é reduzida. Entre os dois passos, só a criação de restaurante fica indisponível.
 
 ### Administrar planos (você, dono da plataforma)
 
@@ -61,12 +72,16 @@ O arquivo `vercel.json` redireciona rotas do React Router para `index.html`.
 ### Checklist antes do primeiro deploy
 
 - [ ] Variáveis `VITE_SUPABASE_*` definidas no provedor (Vercel, etc.)
-- [ ] Script SQL `20260507150000_full_schema_single_file.sql` aplicado no mesmo projeto Supabase
+- [ ] Todos os arquivos de `supabase/migrations/` aplicados, em ordem, no mesmo projeto Supabase
+- [ ] SMTP próprio e Redirect URLs configurados; recuperação de senha testada com um email de fora da equipe
+- [ ] `src/config/legal.ts` preenchido
 - [ ] Bucket de storage `product-images` existe e políticas batem com as migrações (se usar fotos)
 
 ## CI (GitHub Actions)
 
 No push/PR para `main` ou `master`, o workflow `.github/workflows/ci.yml` roda `lint`, `test:run` e `build`. Use **Node 20+** localmente para espelhar o CI.
+
+Os testes de `supabase/tests` executam as migrações reais em um Postgres em memória (PGlite) e conferem permissões e limites. Não precisam de Docker nem de um projeto Supabase.
 
 ## Scripts
 

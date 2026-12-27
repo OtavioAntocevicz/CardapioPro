@@ -2,6 +2,7 @@ import type {
   AdminAuditLog,
   AdminRestaurantUsage,
   Plan,
+  PublicRestaurant,
   Restaurant,
   SubscriptionStatus,
 } from '@/types/database'
@@ -29,48 +30,27 @@ export async function fetchMyRestaurant(): Promise<Restaurant | null> {
 }
 
 /** Cardápio público por slug (cliente anon — políticas RLS `to anon`). */
-export async function fetchRestaurantBySlug(slug: string): Promise<Restaurant | null> {
+export async function fetchRestaurantBySlug(slug: string): Promise<PublicRestaurant | null> {
   const { data, error } = await getSupabasePublic()
     .from('restaurants')
-    .select('*')
+    // O visitante só tem permissão nestas colunas: `*` falha.
+    .select('id, name, slug, theme')
     .eq('slug', slug)
     .maybeSingle()
 
   if (error) throw error
-  return data as Restaurant | null
+  return data
 }
 
+/** Limite do plano, plano herdado e cardápio "Principal" são resolvidos no banco. */
 export async function createRestaurant(input: {
   name: string
   slug: string
 }): Promise<Restaurant> {
-  const { data: userData, error: userError } = await getSupabase().auth.getUser()
-  if (userError) throw userError
-  const userId = userData.user?.id
-  if (!userId) throw new Error('Sessão inválida')
-
-  const { data: ownRestaurants, error: ownError } = await getSupabase()
-    .from('restaurants')
-    .select('id, plan')
-    .eq('user_id', userId)
-
-  if (ownError) throw ownError
-  const currentPlan = (ownRestaurants?.[0]?.plan as Plan | undefined) ?? 'free'
-  const maxRestaurants = currentPlan === 'enterprise' ? 3 : 1
-  if ((ownRestaurants?.length ?? 0) >= maxRestaurants) {
-    throw new Error(`plan_limit_exceeded:max_restaurants (${maxRestaurants})`)
-  }
-
-  const { data, error } = await getSupabase()
-    .from('restaurants')
-    .insert({
-      user_id: userId,
-      name: input.name.trim(),
-      slug: input.slug,
-      plan: currentPlan,
-    })
-    .select()
-    .single()
+  const { data, error } = await getSupabase().rpc('create_restaurant', {
+    p_name: input.name.trim(),
+    p_slug: input.slug.trim().toLowerCase(),
+  })
 
   if (error) throw error
   return data as Restaurant

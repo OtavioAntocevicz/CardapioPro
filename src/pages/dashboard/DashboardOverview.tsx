@@ -2,8 +2,8 @@ import { Button } from '@/components/ui/Button'
 import { buttonClass } from '@/components/ui/buttonClass'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { Spinner } from '@/components/ui/Spinner'
+import { PLAN_MARKETING } from '@/data/plans'
 import { getPlanLimits } from '@/config/planLimits'
 import { fetchCategories } from '@/services/categories'
 import { createRestaurant, fetchMyRestaurant } from '@/services/restaurants'
@@ -13,15 +13,11 @@ import { downloadMenuQrPng } from '@/utils/menuQr'
 import { isValidSlug, slugify } from '@/utils/slug'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowRight,
   Check,
   Copy,
   ExternalLink,
   FileDown,
-  Link2,
-  Package,
   QrCode,
-  Tags,
 } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { useState } from 'react'
@@ -168,11 +164,11 @@ export function DashboardOverview() {
             <ol className="list-decimal space-y-1 pl-5 text-xs">
               <li>Abra o Supabase → SQL Editor → New query.</li>
               <li>
-                Cole o arquivo{' '}
+                Cole e rode, um por vez e em ordem de nome, os arquivos de{' '}
                 <code className="text-brand-700 dark:text-brand-300">
-                  supabase/migrations/20260507150000_full_schema_single_file.sql
+                  supabase/migrations
                 </code>{' '}
-                do projeto e rode (Run).
+                do projeto.
               </li>
               <li>
                 Confira em Table Editor se a tabela{' '}
@@ -195,7 +191,7 @@ export function DashboardOverview() {
   if (!restaurant) {
     return (
       <div className="mx-auto max-w-lg">
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">Criar restaurante</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Criar restaurante</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
           Defina o nome e o endereço público do cardápio (slug). O slug deve ser único.
         </p>
@@ -243,18 +239,16 @@ export function DashboardOverview() {
 
   const stats = [
     {
-      label: 'Categorias',
-      value: statsQuery.data?.categories,
-      to: '/app/categories',
-      icon: Tags,
-      tone: 'bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300',
-    },
-    {
       label: 'Produtos',
+      action: 'Gerenciar produtos',
       value: statsQuery.data?.products,
       to: '/app/products',
-      icon: Package,
-      tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+    },
+    {
+      label: 'Categorias',
+      action: 'Gerenciar categorias',
+      value: statsQuery.data?.categories,
+      to: '/app/categories',
     },
   ]
 
@@ -270,63 +264,26 @@ export function DashboardOverview() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader
-        title="Visão geral"
-        description={
-          <>
-            Olá! Gerencie seu cardápio em{' '}
-            <span className="font-medium text-slate-800 dark:text-slate-200">{restaurant.name}</span>.
-          </>
-        }
-        actions={
-          <span className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold capitalize text-brand-700 ring-1 ring-brand-200 dark:bg-brand-500/10 dark:text-brand-200 dark:ring-brand-500/30">
-            Plano {restaurant.plan}
-          </span>
-        }
-      />
-
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        {stats.map((s) => (
+      <section className="tile-wall rounded-2xl p-6 text-white sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+          <h1 className="min-w-0 text-4xl font-extrabold leading-none tracking-tight text-balance sm:text-5xl">
+            {restaurant.name}
+          </h1>
           <Link
-            key={s.label}
-            to={s.to}
-            className="group rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            to="/app/plans"
+            className="rounded-lg bg-brand-900/80 px-3 py-1.5 text-sm font-semibold hover:bg-brand-900"
           >
-            <Card className="flex items-center gap-4 transition group-hover:border-brand-300 group-hover:shadow-md dark:group-hover:border-brand-500/40">
-              <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${s.tone}`}>
-                <s.icon className="h-5 w-5" aria-hidden />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm text-slate-500 dark:text-slate-400">{s.label}</p>
-                <p className="text-2xl font-semibold text-slate-900 dark:text-white">
-                  {statsQuery.isLoading ? '—' : s.value ?? 0}
-                </p>
-              </div>
-              <ArrowRight
-                className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-500 dark:text-slate-600"
-                aria-hidden
-              />
-            </Card>
+            Plano {PLAN_MARKETING[restaurant.plan].name}
           </Link>
-        ))}
-      </div>
-
-      <Card className="mt-6">
-        <p className="flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-200">
-          <Link2 className="h-4 w-4 text-brand-600 dark:text-brand-400" aria-hidden />
-          Link público do cardápio
-        </p>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-          <code className="min-w-0 flex-1 truncate rounded-lg bg-slate-100 px-3 py-2.5 text-sm text-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+        </div>
+        <p className="mt-8 text-sm text-brand-50">Link do seu cardápio</p>
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <p className="min-w-0 flex-1 truncate rounded-lg bg-white px-3 py-2.5 text-slate-900" title={publicUrl}>
             {publicUrl}
-          </code>
+          </p>
           <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => void handleCopyLink()}>
-              {copied ? (
-                <Check className="h-4 w-4 text-emerald-600" aria-hidden />
-              ) : (
-                <Copy className="h-4 w-4" aria-hidden />
-              )}
+            <Button variant="accent" onClick={() => void handleCopyLink()}>
+              {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
               {copied ? 'Copiado' : 'Copiar'}
             </Button>
             <a href={publicUrl} target="_blank" rel="noreferrer" className={buttonClass('secondary')}>
@@ -337,17 +294,32 @@ export function DashboardOverview() {
         </div>
         <Link
           to="/app/settings"
-          className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+          className="mt-3 inline-block text-sm underline decoration-white/50 underline-offset-4 hover:decoration-white"
         >
           Editar nome e link do restaurante
         </Link>
-      </Card>
+      </section>
+
+      <div className="mt-6 grid grid-cols-2 divide-x divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900/60">
+        {stats.map((s) => (
+          <Link
+            key={s.label}
+            to={s.to}
+            className="group p-5 hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 dark:hover:bg-slate-800/60"
+          >
+            <p className="font-display text-5xl font-extrabold leading-none tabular-nums text-slate-900 dark:text-white">
+              {statsQuery.isLoading ? '–' : (s.value ?? 0)}
+            </p>
+            <p className="mt-2 text-slate-600 dark:text-slate-400">{s.label}</p>
+            <p className="mt-3 text-sm font-semibold text-brand-600 group-hover:underline dark:text-brand-300">
+              {s.action}
+            </p>
+          </Link>
+        ))}
+      </div>
 
       <Card className="mt-6">
-        <p className="flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-200">
-          <FileDown className="h-4 w-4 text-brand-600 dark:text-brand-400" aria-hidden />
-          PDF e QR Code para impressão
-        </p>
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">Para imprimir</h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           Gere um PDF em formato lista (apenas itens disponíveis) ou uma imagem do QR com o link
           público do cardápio.
@@ -397,18 +369,6 @@ export function DashboardOverview() {
           </p>
         ) : null}
       </Card>
-
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Link to="/app/menus" className={buttonClass('ghost')}>
-          Gerenciar cardápios
-        </Link>
-        <Link to="/app/categories" className={buttonClass('secondary')}>
-          Gerenciar categorias
-        </Link>
-        <Link to="/app/products" className={buttonClass('primary')}>
-          Gerenciar produtos
-        </Link>
-      </div>
     </div>
   )
 }

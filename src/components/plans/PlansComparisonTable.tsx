@@ -39,13 +39,13 @@ type PlansComparisonTableProps = {
 
 export function PlansComparisonTable({ highlightPlan }: PlansComparisonTableProps) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/40">
+    <div className="relative overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40">
       <table className="w-full min-w-[720px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/80">
             <th
               scope="col"
-              className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+              className="px-4 py-4 text-left text-sm font-semibold text-slate-500 dark:text-slate-400"
             >
               Recurso / benefício
             </th>

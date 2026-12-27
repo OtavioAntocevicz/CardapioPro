@@ -103,11 +103,14 @@ export function themeCardBorderCss(
   return { borderStyle: 'solid', borderWidth: '1px' }
 }
 
-export function themeEntryAnimationClass(animation: ThemeEntryAnimation, index = 0): string {
+export function themeEntryAnimationClass(animation: ThemeEntryAnimation): string {
   if (animation === 'none') return ''
-  const delay = Math.min(index * 40, 200)
-  if (animation === 'slide') return `menu-anim-slide [animation-delay:${delay}ms]`
-  return `menu-anim-fade [animation-delay:${delay}ms]`
+  return animation === 'slide' ? 'menu-anim-slide' : 'menu-anim-fade'
+}
+
+/** Atraso em cascata; precisa ser inline porque o Tailwind não gera classes dinâmicas. */
+export function themeEntryAnimationDelay(index: number): string {
+  return `${Math.min(index * 40, 200)}ms`
 }
 
 export function themeGlassBlur(cardOpacity: number): string | undefined {
@@ -318,5 +321,58 @@ export function resolvedPublicTheme(theme: RestaurantTheme): RestaurantTheme & {
     ...theme,
     text_color: text,
     effective_text_color: text,
+  }
+}
+
+/** Cores e fontes já resolvidas para desenhar o cardápio. */
+export type MenuTone = {
+  background: string
+  text: string
+  accent: string
+  accentFg: string
+  border: string
+  cardBg: string
+  bodyFont: string
+  headingFont: string
+}
+
+const HOUSE_BODY = '"Figtree Variable", ui-sans-serif, system-ui, sans-serif'
+const HOUSE_HEADING = '"Gabarito Variable", "Figtree Variable", ui-sans-serif, sans-serif'
+
+/** Visual padrão do CardápioPro, para restaurantes sem tema próprio. */
+const HOUSE_TONES: Record<'light' | 'dark', MenuTone> = {
+  light: {
+    background: '#f4f7f5',
+    text: '#16231d',
+    accent: '#0f6a4b',
+    accentFg: '#ffffff',
+    border: '#d8e1db',
+    cardBg: '#ffffff',
+    bodyFont: HOUSE_BODY,
+    headingFont: HOUSE_HEADING,
+  },
+  dark: {
+    background: '#0c1611',
+    text: '#e9efeb',
+    accent: '#f9bf2c',
+    accentFg: '#042018',
+    border: '#22312a',
+    cardBg: '#16231d',
+    bodyFont: HOUSE_BODY,
+    headingFont: HOUSE_HEADING,
+  },
+}
+
+export function resolveMenuTone(theme: RestaurantTheme, mode: 'light' | 'dark' = 'light'): MenuTone {
+  if (!theme.enabled) return HOUSE_TONES[mode]
+  return {
+    background: theme.background_color,
+    text: resolvedPublicTheme(theme).effective_text_color,
+    accent: theme.accent_color,
+    accentFg: pickContrastTextColor(theme.accent_color),
+    border: pickCardBorder(theme.background_color),
+    cardBg: pickCardSurfaceWithOpacity(theme.background_color, theme.card_opacity),
+    bodyFont: themeFontStack(theme.font_family),
+    headingFont: themeFontStack(theme.heading_font_family),
   }
 }

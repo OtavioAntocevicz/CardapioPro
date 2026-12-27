@@ -1,5 +1,5 @@
+import { Logo } from '@/components/Logo'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { Button } from '@/components/ui/Button'
 import { getSupabase } from '@/services/supabase'
 import { useAuthStore } from '@/store/authStore'
 import { fetchIsPlatformAdmin } from '@/services/platformAdmin'
@@ -17,7 +17,6 @@ import {
   Settings,
   Shield,
   Tags,
-  UtensilsCrossed,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -71,10 +70,10 @@ function currentPageTitle(pathname: string): string {
 }
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
+  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-mustard-400 ${
     isActive
-      ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-200 dark:bg-brand-500/15 dark:text-brand-200 dark:ring-brand-500/30'
-      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-slate-100'
+      ? 'bg-mustard-400 text-brand-950'
+      : 'text-brand-50 hover:bg-white/10'
   }`
 
 export function DashboardLayout() {
@@ -116,19 +115,14 @@ export function DashboardLayout() {
   const initial = email.charAt(0).toUpperCase() || '?'
 
   const sidebar = (
-    <div className="flex h-full flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-slate-200 px-4 dark:border-slate-800">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/30">
-          <UtensilsCrossed className="h-4 w-4" aria-hidden />
-        </div>
-        <span className="font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-          Cardápio<span className="text-brand-600 dark:text-brand-400">Pro</span>
-        </span>
+    <div className="flex h-full flex-col bg-brand-900 text-brand-100">
+      <div className="flex h-16 shrink-0 items-center px-5">
+        <Logo onTile />
       </div>
       <nav className="flex-1 space-y-5 overflow-y-auto p-3" aria-label="Navegação do painel">
         {NAV_GROUPS.filter((g) => !g.adminOnly || isPlatformAdmin).map((group) => (
           <div key={group.title}>
-            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <p className="px-3 pb-1.5 text-sm text-brand-300">
               {group.title}
             </p>
             <div className="flex flex-col gap-0.5">
@@ -148,22 +142,26 @@ export function DashboardLayout() {
           </div>
         ))}
       </nav>
-      <div className="shrink-0 border-t border-slate-200 p-3 dark:border-slate-800">
+      <div className="shrink-0 border-t border-white/15 p-3">
         <div className="flex items-center gap-3 px-1">
           <div
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-700 text-sm font-semibold text-white"
             aria-hidden
           >
             {initial}
           </div>
-          <p className="min-w-0 flex-1 truncate text-xs text-slate-500 dark:text-slate-400" title={email}>
+          <p className="min-w-0 flex-1 truncate text-sm text-brand-100" title={email}>
             {email}
           </p>
         </div>
-        <Button variant="ghost" className="mt-2 w-full justify-start" onClick={handleLogout}>
+        <button
+          type="button"
+          className="mt-2 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-brand-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-mustard-400"
+          onClick={handleLogout}
+        >
           <LogOut className="h-4 w-4" aria-hidden />
           Sair
-        </Button>
+        </button>
       </div>
     </div>
   )
@@ -176,7 +174,7 @@ export function DashboardLayout() {
         <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal aria-label="Menu">
           <button
             type="button"
-            className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm dark:bg-black/60"
+            className="absolute inset-0 bg-slate-900/40 dark:bg-black/60"
             aria-label="Fechar menu"
             onClick={() => setOpen(false)}
           />
@@ -184,7 +182,7 @@ export function DashboardLayout() {
             {sidebar}
             <button
               type="button"
-              className="absolute right-2 top-3 rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+              className="absolute right-2 top-3 rounded-lg p-2.5 text-white hover:bg-white/10"
               onClick={() => setOpen(false)}
               aria-label="Fechar"
             >

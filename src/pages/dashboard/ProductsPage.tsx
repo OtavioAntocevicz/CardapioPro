@@ -18,7 +18,8 @@ import {
   uploadProductImage,
 } from '@/services/products'
 import type { Product, ProductHighlightBadge } from '@/types/database'
-import { formatPrice } from '@/utils/format'
+import { errorMessage } from '@/utils/errors'
+import { formatPrice, parsePrice, priceToInput } from '@/utils/format'
 import { HIGHLIGHT_BADGE_OPTIONS } from '@/utils/productBadges'
 import { getSelectedMenuId, setSelectedMenuId } from '@/utils/menuSelection'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -30,6 +31,9 @@ import { Link } from 'react-router-dom'
 function getLimitMessage(message: string): string {
   if (message.includes('plan_limit_exceeded:max_products_per_category')) {
     return 'Você atingiu o limite de produtos por categoria no seu plano.'
+  }
+  if (message.includes('plan_limit_exceeded:max_products_per_menu')) {
+    return 'Você atingiu o limite de produtos deste cardápio no seu plano.'
   }
   return message
 }
@@ -93,7 +97,7 @@ export function ProductsPage() {
     )
   }
 
-  if (restaurantQuery.isError) {
+  if (restaurantQuery.isError || menusQuery.isError) {
     return (
       <p className="text-center text-red-600 dark:text-red-400">
         Não foi possível carregar seu restaurante. Atualize a página ou tente novamente.
@@ -111,6 +115,23 @@ export function ProductsPage() {
           action={
             <Link to="/app" className={buttonClass('primary')}>
               Ir para início
+            </Link>
+          }
+        />
+      </div>
+    )
+  }
+
+  if (menusQuery.data?.length === 0) {
+    return (
+      <div className="mx-auto max-w-4xl">
+        <EmptyState
+          icon={Package}
+          title="Crie um cardápio primeiro"
+          description="Os produtos ficam dentro de um cardápio, e este restaurante ainda não tem nenhum."
+          action={
+            <Link to="/app/menus" className={buttonClass('primary')}>
+              Criar cardápio
             </Link>
           }
         />
@@ -294,7 +315,7 @@ function ProductModal({
   const [name, setName] = useState(editing?.name ?? '')
   const [description, setDescription] = useState(editing?.description ?? '')
   const [price, setPrice] = useState(
-    editing ? String(editing.price).replace('.', ',') : '',
+    editing ? priceToInput(Number(editing.price)) : '',
   )
   const [categoryId, setCategoryId] = useState(editing?.category_id ?? '')
   const [highlightBadge, setHighlightBadge] = useState<ProductHighlightBadge | ''>(
@@ -323,9 +344,9 @@ function ProductModal({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
-    const priceNum = Number.parseFloat(price.replace(',', '.'))
-    if (Number.isNaN(priceNum) || priceNum < 0) {
-      setError('Preço inválido.')
+    const priceNum = parsePrice(price)
+    if (priceNum === null) {
+      setError('Preço inválido. Use o formato 12,90 ou 1.234,50.')
       return
     }
     setLoading(true)
@@ -358,12 +379,7 @@ function ProductModal({
       }
       onSaved()
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao salvar'
-      if (message.includes('plan_limit_exceeded:max_products_per_category')) {
-        setError(getLimitMessage(message))
-      } else {
-        setError(message)
-      }
+      setError(getLimitMessage(errorMessage(err, 'Erro ao salvar')))
     } finally {
       setLoading(false)
     }

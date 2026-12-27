@@ -30,12 +30,7 @@ export function PhoneMockupPreview({
             className="overflow-y-auto overflow-x-hidden overscroll-contain [-ms-overflow-style:none] [scrollbar-width:thin]"
             style={{ height: PHONE_VIEWPORT_HEIGHT }}
           >
-            <ThemeMenuPreview
-              theme={theme}
-              frame="mobile"
-              restaurantName={restaurantName}
-              embedded
-            />
+            <ThemeMenuPreview theme={theme} restaurantName={restaurantName} />
           </div>
           <div className="flex justify-center bg-slate-900 py-2">
             <div className="h-1 w-24 rounded-full bg-slate-700" aria-hidden />

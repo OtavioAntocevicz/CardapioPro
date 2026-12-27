@@ -121,10 +121,10 @@ const THEME_PRESETS: {
   {
     label: 'Lista compacta',
     description: 'Máximo de itens na tela.',
-    swatch: ['#f8fafc', '#4f46e5'],
+    swatch: ['#f4f7f5', '#0f6a4b'],
     patch: {
-      background_color: '#f8fafc',
-      accent_color: '#4f46e5',
+      background_color: '#f4f7f5',
+      accent_color: '#0f6a4b',
       heading_font_family: 'poppins',
       font_family: 'poppins',
       product_layout: 'compact',
@@ -860,7 +860,7 @@ function CustomizationForm({
       {/* Coluna 3 — prévia fixa (desktop) */}
       <aside className="hidden w-[320px] shrink-0 border-l border-slate-200 bg-slate-100/80 dark:border-slate-800 dark:bg-slate-900/40 lg:block">
         <div className="sticky top-0 flex h-[calc(100dvh-3.5rem)] flex-col items-center justify-start gap-4 overflow-y-auto px-5 py-8">
-          <p className="text-center text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <p className="text-center text-sm font-semibold text-slate-600 dark:text-slate-400">
             Prévia em tempo real
           </p>
           <PhoneMockupPreview theme={theme} restaurantName={restaurantName} />

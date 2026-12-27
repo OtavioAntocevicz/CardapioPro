@@ -1,6 +1,7 @@
 import { AdminRoute } from '@/components/AdminRoute'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { Spinner } from '@/components/ui/Spinner'
+import { RESET_PASSWORD_PATH } from '@/config/routes'
 import { DashboardLayout } from '@/layouts/DashboardLayout'
 import { PublicMenuOutlet } from '@/routes/PublicMenuOutlet'
 import { lazy, Suspense } from 'react'
@@ -14,6 +15,18 @@ const LoginPage = lazy(() =>
 )
 const RegisterPage = lazy(() =>
   import('@/pages/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })),
+)
+const ForgotPasswordPage = lazy(() =>
+  import('@/pages/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })),
+)
+const ResetPasswordPage = lazy(() =>
+  import('@/pages/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })),
+)
+const TermsPage = lazy(() =>
+  import('@/pages/legal/TermsPage').then((m) => ({ default: m.TermsPage })),
+)
+const PrivacyPage = lazy(() =>
+  import('@/pages/legal/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 )
 const PlansPublicPage = lazy(() =>
   import('@/pages/PlansPublicPage').then((m) => ({ default: m.PlansPublicPage })),
@@ -71,6 +84,10 @@ export function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/recuperar-senha" element={<ForgotPasswordPage />} />
+        <Route path={RESET_PASSWORD_PATH} element={<ResetPasswordPage />} />
+        <Route path="/termos" element={<TermsPage />} />
+        <Route path="/privacidade" element={<PrivacyPage />} />
         <Route path="/planos" element={<PlansPublicPage />} />
         <Route path="/m/:slug" element={<PublicMenuOutlet />} />
 
