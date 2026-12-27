@@ -25,14 +25,14 @@ export function ThemedMenuHeader({ theme, restaurantName, compact = false }: The
 
   return (
     <div
-      className="border-b backdrop-blur-md"
+      className="border-b"
       style={{
         borderColor: pickCardBorder(theme.background_color),
-        backgroundColor: `${theme.background_color}f0`,
+        backgroundColor: theme.background_color,
       }}
     >
       {theme.header_banner_url ? (
-        <div className={`relative w-full overflow-hidden ${compact ? 'h-20' : 'h-28'}`}>
+        <div className={`relative w-full overflow-hidden ${compact ? 'h-24' : 'h-40 sm:h-56'}`}>
           <img
             src={theme.header_banner_url}
             alt=""
@@ -44,16 +44,10 @@ export function ThemedMenuHeader({ theme, restaurantName, compact = false }: The
           />
         </div>
       ) : null}
-      <div className={`flex px-4 py-3 ${headerAlign} ${compact ? 'py-2' : 'py-4'}`}>
+      <div className={`mx-auto flex max-w-2xl px-4 ${headerAlign} ${compact ? 'py-3' : 'py-6'}`}>
         <div className={showLogo ? 'max-w-full' : 'max-w-full text-center'}>
-          <p
-            className={`font-semibold uppercase tracking-[0.2em] ${compact ? 'text-[8px]' : 'text-[11px]'}`}
-            style={{ color: theme.accent_color, fontFamily: headingFont }}
-          >
-            Cardápio digital
-          </p>
           {showLogo && theme.logo_url ? (
-            <div className={`mt-2 flex ${logoAlign}`}>
+            <div className={`flex ${logoAlign}`}>
               <img
                 src={theme.logo_url}
                 alt={restaurantName}
@@ -63,7 +57,7 @@ export function ThemedMenuHeader({ theme, restaurantName, compact = false }: The
             </div>
           ) : (
             <h1
-              className={`mt-0.5 font-bold tracking-tight ${compact ? 'text-base' : 'text-2xl'}`}
+              className={`font-bold leading-tight tracking-tight text-balance ${compact ? 'text-xl' : 'text-4xl'}`}
               style={{ color: rt.effective_text_color, fontFamily: headingFont }}
             >
               {restaurantName}

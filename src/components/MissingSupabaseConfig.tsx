@@ -2,7 +2,7 @@ export function MissingSupabaseConfig() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-6 py-12 text-center dark:bg-slate-950">
       <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-lg dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-sm font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">
+        <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">
           Configuração necessária
         </p>
         <h1 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
