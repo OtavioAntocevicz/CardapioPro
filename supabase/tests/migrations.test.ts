@@ -81,8 +81,10 @@ beforeAll(async () => {
     insert into public.restaurants (user_id, name, slug) values ('${LEGACY}', 'Antigo', 'antigo');
   `)
   for (const sql of migrations.slice(1)) await db.exec(sql)
-  // Rodar de novo não pode falhar nem duplicar nada.
-  for (const sql of migrations.slice(1)) await db.exec(sql)
+  // O banco no ar recebeu o primeiro arquivo à mão, então a publicação automática roda todos
+  // de novo, desde o início. Não pode falhar, duplicar nada nem reabrir permissões.
+  // Cada arquivo roda dentro de uma transação, como na integração do Supabase com o GitHub.
+  for (const sql of migrations) await db.transaction((tx) => tx.exec(sql))
 }, 60_000)
 
 afterAll(() => db.close())

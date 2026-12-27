@@ -37,9 +37,20 @@ SaaS de cardápio digital para restaurantes: painel admin (categorias, produtos,
 
 5. Preencha `src/config/legal.ts` (responsável, CNPJ/CPF e email), usado nos Termos e na Política de privacidade.
 
-### Atualizar um banco que já está no ar
+### Publicar mudanças do banco automaticamente
 
-Publique primeiro o site novo e rode o SQL novo logo depois. O site antigo lê todas as colunas de `restaurants` e deixa de abrir os cardápios públicos assim que a permissão é reduzida. Entre os dois passos, só a criação de restaurante fica indisponível.
+A integração do Supabase com o GitHub aplica as migrações novas a cada merge na `main`. Funciona no plano gratuito. Configure uma vez, em **Project Settings → Integrations → GitHub Integration**:
+
+1. **Authorize GitHub** e escolha este repositório.
+2. **Working directory**: `.`
+3. Ative **Deploy to production**, com a branch `main`.
+4. **Enable integration**.
+
+Regras para as migrações:
+
+- Uma mudança por arquivo novo, com data e hora no nome. Não edite um arquivo já aplicado: ele não roda de novo.
+- Sem `begin`/`commit`: a integração já roda cada arquivo em uma transação.
+- O site e o banco publicam em paralelo. A migração precisa funcionar também com a versão anterior do site.
 
 ### Administrar planos (você, dono da plataforma)
 

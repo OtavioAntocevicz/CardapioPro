@@ -8,8 +8,6 @@
 -- 3) Restaurante novo já nasce com o cardápio "Principal" ativo.
 -- 4) Visitante sem login lê só id, nome, slug e tema do restaurante.
 
-begin;
-
 -- ============================================================================
 -- Permissões: só o que o app usa. INSERT passa a existir apenas pelas funções create_*.
 -- ============================================================================
@@ -420,8 +418,6 @@ grant execute on function
   public.admin_set_restaurant_plan_status(uuid, text, text, timestamptz, text),
   public.admin_restaurants_usage()
 to authenticated;
-
-commit;
 
 -- Faz a API do Supabase enxergar as funções novas na hora.
 notify pgrst, 'reload schema';

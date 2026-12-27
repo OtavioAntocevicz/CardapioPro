@@ -37,6 +37,10 @@ export function PrivacyPage() {
           os dados para prestar esse serviço e podem fazer isso fora do Brasil. Também podemos entregar
           dados a autoridades quando a lei obrigar.
         </p>
+        <p>
+          Algumas fontes do site são carregadas do Google Fonts. Ao abrir a página, o navegador informa ao
+          Google o endereço IP e dados técnicos do acesso.
+        </p>
       </LegalSection>
       <LegalSection title="O que fica no seu aparelho">
         <p>
