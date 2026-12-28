@@ -66,7 +66,8 @@ beforeAll(async () => {
     create table auth.users (id uuid primary key, email text);
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
-    create table storage.buckets (id text primary key, name text, public boolean);
+    create table storage.buckets (id text primary key, name text, public boolean,
+      file_size_limit bigint, allowed_mime_types text[]);
     create table storage.objects (id uuid default gen_random_uuid(), bucket_id text, name text);
     alter table storage.objects enable row level security;
     grant usage on schema public, auth, storage to anon, authenticated;
@@ -180,47 +181,29 @@ describe('limites do plano', () => {
     await expect(rows(`select public.create_menu('${r.id}', 'Jantar', 'jantar')`)).rejects.toThrow(
       /max_menus/,
     )
-    for (const n of ['A', 'B', 'C']) await newCategory(r, n)
-    await expect(newCategory(r, 'D')).rejects.toThrow(/max_categories_per_menu/)
+    for (let i = 0; i < 10; i++) await newCategory(r, `C${i}`)
+    await expect(newCategory(r, 'Mais uma')).rejects.toThrow(/max_categories_per_menu/)
   })
 
-  it('pratos param no limite, com ou sem categoria', async () => {
+  it('pratos param no total do plano, com ou sem categoria', async () => {
     const r = await newRestaurant()
     const cat = await newCategory(r)
-    await addProducts(r, cat, 5)
-    await expect(addProducts(r, cat, 1)).rejects.toThrow(/max_products_per_category/)
-    await addProducts(r, null, 5)
-    await expect(addProducts(r, null, 1)).rejects.toThrow(/max_products_per_category/)
+    await addProducts(r, cat, 20)
+    await addProducts(r, null, 10)
+    await expect(addProducts(r, null, 1)).rejects.toThrow(/plan_limit_exceeded:max_products/)
+    await db.exec(`delete from public.categories where id = '${cat}'`)
+    await expect(addProducts(r, null, 1)).rejects.toThrow(/plan_limit_exceeded:max_products/)
+    await setPlan('pro')
+    await addProducts(r, null, 1)
   })
 
-  it('mover prato para categoria cheia é negado; editar o prato continua livre', async () => {
+  it('no limite, trocar de categoria e editar continuam livres', async () => {
     const r = await newRestaurant()
-    const full = await newCategory(r, 'Cheia')
-    await addProducts(r, full, 5)
-    const [p] = (await addProducts(r, null, 1)) as { id: string }[]
-    await expect(
-      rows(`update public.products set category_id = '${full}' where id = '${p.id}'`),
-    ).rejects.toThrow(/max_products_per_category/)
+    const cat = await newCategory(r)
+    await addProducts(r, null, 30)
     expect(
-      await rows(
-        `update public.products set price = 12, category_id = '${full}' where category_id = '${full}' returning id`,
-      ),
-    ).toHaveLength(5)
-  })
-
-  it('excluir categoria solta os pratos, mas não abre espaço sem fim', async () => {
-    const r = await newRestaurant()
-    for (let i = 0; i < 4; i++) {
-      const cat = await newCategory(r, `C${i}`)
-      await addProducts(r, cat, 5)
-      await db.exec(`delete from public.categories where id = '${cat}'`)
-    }
-    expect(await rows('select count(*)::int n from public.products where category_id is null')).toEqual([
-      { n: 20 },
-    ])
-    await expect(addProducts(r, await newCategory(r, 'Nova'), 1)).rejects.toThrow(
-      /max_products_per_menu/,
-    )
+      await rows(`update public.products set price = 12, category_id = '${cat}' returning id`),
+    ).toHaveLength(30)
   })
 
   it('primeiro cardápio criado sem outro no ar já fica ativo', async () => {
@@ -228,6 +211,179 @@ describe('limites do plano', () => {
     await db.exec('delete from public.menus')
     await db.exec(`select public.create_menu('${r.id}', 'Almoço', 'almoco')`)
     expect(await rows('select is_active from public.menus')).toEqual([{ is_active: true }])
+  })
+})
+
+describe('vencimento do plano', () => {
+  async function subscribe(status: string, end: string) {
+    await as('postgres')
+    await db.exec(`update public.restaurants set plan = 'pro', subscription_status = '${status}',
+      current_period_end = ${end}, theme = '{"enabled":true}', whatsapp = '11999998888', orders_enabled = true
+      where user_id = '${OWNER}'`)
+    await as('authenticated', OWNER)
+  }
+
+  it.each([
+    ['active', 'null', true],
+    ['manual', 'null', true],
+    ['active', `now() + interval '1 day'`, true],
+    ['active', `now() - interval '2 days'`, true],
+    ['active', `now() - interval '4 days'`, false],
+    ['trialing', `now() - interval '4 days'`, false],
+    ['canceled', `now() + interval '1 day'`, true],
+    ['canceled', `now() - interval '1 hour'`, false],
+    ['canceled', 'null', false],
+    ['paused', `now() + interval '9 days'`, false],
+  ])('%s até %s: pago = %s', async (status, end, paid) => {
+    const r = await newRestaurant()
+    await subscribe(status, end)
+    const [{ d }] = await rows<{ d: Record<string, unknown> }>(`select public.public_restaurant('boteco') d`)
+    expect(d.orders_enabled).toBe(paid)
+    expect(d.theme).toEqual(paid ? { enabled: true } : null)
+    const second = rows(`select public.create_menu('${r.id}', 'Jantar', 'jantar')`)
+    if (paid) await second
+    else await expect(second).rejects.toThrow(/max_menus/)
+  })
+
+  it('plano vencido não apaga pratos nem tira o cardápio do ar', async () => {
+    const r = await newRestaurant()
+    await setPlan('pro')
+    await addProducts(r, null, 40)
+    await subscribe('active', `now() - interval '30 days'`)
+    await expect(rows(`update public.restaurants set theme = '{}' returning id`)).rejects.toThrow(
+      /customization/,
+    )
+    await as('anon')
+    expect(await rows(`select id from public.products where restaurant_id = '${r.id}'`)).toHaveLength(40)
+  })
+})
+
+describe('ordem', () => {
+  it('novos itens entram no fim e a ordem salva é respeitada', async () => {
+    const r = await newRestaurant()
+    const a = await newCategory(r, 'A')
+    const b = await newCategory(r, 'B')
+    const list = () => rows<{ id: string }>('select id from public.categories order by position')
+    expect((await list()).map((c) => c.id)).toEqual([a, b])
+    await db.exec(`select public.reorder_categories('${r.id}', array['${b}','${a}']::uuid[])`)
+    expect((await list()).map((c) => c.id)).toEqual([b, a])
+    const ids = ((await addProducts(r, a, 3)) as { id: string }[]).map((p) => p.id).reverse()
+    await db.exec(`select public.reorder_products('${r.id}', array['${ids.join("','")}']::uuid[])`)
+    const saved = await rows<{ id: string }>('select id from public.products order by position')
+    expect(saved.map((p) => p.id)).toEqual(ids)
+  })
+
+  it('outra conta não reordena nem mistura itens alheios', async () => {
+    const r = await newRestaurant()
+    const a = await newCategory(r, 'A')
+    await as('authenticated', OTHER)
+    await expect(
+      db.exec(`select public.reorder_categories('${r.id}', array['${a}']::uuid[])`),
+    ).rejects.toThrow(/forbidden/)
+    const mine = await newRestaurant('outro')
+    await db.exec(
+      `select public.reorder_categories('${mine.id}', array[gen_random_uuid(), '${a}']::uuid[])`,
+    )
+    await as('authenticated', OWNER)
+    expect(await rows('select position from public.categories')).toEqual([{ position: 1 }])
+  })
+})
+
+describe('dados do restaurante', () => {
+  it('dono salva contato e horário; formato inválido é recusado', async () => {
+    await newRestaurant()
+    await db.exec(`update public.restaurants set address = 'Rua A, 1', whatsapp = '11999998888',
+      phone = '1133334444', opening_hours = '[[],[{"open":"11:00","close":"15:00"}],[],[],[],[],[]]',
+      time_zone = 'America/Manaus', orders_enabled = true, delivery_enabled = true`)
+    for (const bad of [`whatsapp = '(11) 9999'`, `opening_hours = '{}'`, `time_zone = 'Europe/Paris'`]) {
+      await expect(db.exec(`update public.restaurants set ${bad}`)).rejects.toThrow(/check constraint/)
+    }
+    await as('anon')
+    const [{ d }] = await rows<{ d: Record<string, unknown> }>(`select public.public_restaurant('boteco') d`)
+    // No Free o contato aparece, mas o pedido pelo WhatsApp não.
+    expect(d).toMatchObject({ address: 'Rua A, 1', whatsapp: '11999998888', orders_enabled: false })
+    for (const secret of ['plan', 'user_id', 'current_period_end']) expect(d).not.toHaveProperty(secret)
+    expect(await rows(`select public.public_restaurant('nao-existe') d`)).toEqual([{ d: null }])
+  })
+})
+
+describe('erros do site', () => {
+  it('visitante registra, repetição só conta, e apenas o admin lê e apaga', async () => {
+    await as('anon')
+    for (let i = 0; i < 3; i++) await db.exec(`select public.log_client_error('Falhou', 'x.js:1', '/m/a')`)
+    await expect(rows('select * from public.client_errors')).rejects.toThrow(/permission denied/)
+    await as('authenticated', OWNER)
+    expect(await rows('select id from public.client_errors')).toEqual([])
+    expect(await rows('delete from public.client_errors returning id')).toEqual([])
+    await as('authenticated', ADMIN)
+    expect(await rows('select message, occurrences from public.client_errors')).toEqual([
+      { message: 'Falhou', occurrences: 3 },
+    ])
+    expect(await rows('delete from public.client_errors returning id')).toHaveLength(1)
+  })
+
+  it('tem teto de linhas', async () => {
+    await as('anon')
+    await db.exec(`select public.log_client_error('Erro ' || g) from generate_series(1, 320) g`)
+    await as('authenticated', ADMIN)
+    expect(await rows('select count(*)::int n from public.client_errors')).toEqual([{ n: 300 }])
+    await db.exec('delete from public.client_errors')
+  })
+})
+
+describe('administração', () => {
+  it('só o admin usa as funções de administração', async () => {
+    const r = await newRestaurant()
+    for (const sql of [
+      'select * from public.admin_list_restaurants()',
+      'select public.admin_overview()',
+      `select public.admin_transfer_restaurant('${r.id}', 'outro@x')`,
+    ]) {
+      await expect(rows(sql)).rejects.toThrow(/forbidden/)
+    }
+  })
+
+  it('admin vê dono, plano que vale e totais', async () => {
+    await newRestaurant()
+    await as('authenticated', ADMIN)
+    expect(await rows(`select * from public.admin_list_restaurants() where slug = 'boteco'`)).toMatchObject([
+      { owner_email: 'dono@x', owner_is_admin: false, effective_plan: 'free', menus_count: 1 },
+    ])
+    const [{ o }] = await rows<{ o: unknown }>('select public.admin_overview() o')
+    expect(o).toMatchObject({ accounts: 3, accounts_without_restaurant: 1, open_tickets: 0 })
+  })
+
+  it('admin não cria restaurante', async () => {
+    await as('authenticated', ADMIN)
+    await expect(newRestaurant('do-admin')).rejects.toThrow(/platform admin/)
+  })
+
+  it('voltar para o Free limpa vencimento e fica na auditoria', async () => {
+    const r = await newRestaurant()
+    await as('authenticated', ADMIN)
+    const set = (plan: string) =>
+      db.exec(`select public.admin_set_restaurant_plan_status('${r.id}', '${plan}', 'active', '2030-01-01', 'Pix')`)
+    await set('pro')
+    await set('free')
+    expect(
+      await rows(`select plan, subscription_status, current_period_end from public.restaurants where id = '${r.id}'`),
+    ).toEqual([{ plan: 'free', subscription_status: 'manual', current_period_end: null }])
+    expect(await rows(`select id from public.admin_audit_logs where restaurant_id = '${r.id}'`)).toHaveLength(2)
+  })
+
+  it('transfere o restaurante para outra conta de cliente', async () => {
+    const r = await newRestaurant()
+    await as('authenticated', ADMIN)
+    const move = (email: string) =>
+      db.exec(`select public.admin_transfer_restaurant('${r.id}', '${email}')`)
+    await expect(move('ninguem@x')).rejects.toThrow(/account not found/)
+    await expect(move('admin@x')).rejects.toThrow(/platform admin/)
+    await expect(move('antigo@x')).rejects.toThrow(/already has a restaurant/)
+    await move('Outro@x')
+    await as('authenticated', OTHER)
+    expect(await rows('select id from public.restaurants')).toEqual([{ id: r.id }])
+    await as('authenticated', OWNER)
+    expect(await rows('select id from public.restaurants')).toEqual([])
   })
 })
 
@@ -280,6 +436,9 @@ describe('visitante sem login', () => {
       `select public.create_menu('${r.id}', 'X', 'x')`,
       `select public.lock_owned_restaurant('${r.id}')`,
       `select * from public.admin_restaurants_usage()`,
+      `select * from public.admin_list_restaurants()`,
+      `select public.reorder_products('${r.id}', '{}')`,
+      `select public.effective_plan('pro', 'active', null)`,
     ]) {
       await expect(rows(sql)).rejects.toThrow(/permission denied/)
     }
