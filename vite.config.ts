@@ -3,6 +3,10 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
+import wrangler from './wrangler.json' with { type: 'json' }
+
+// No build da Cloudflare, usa os mesmos valores (públicos) que o Worker. Local e CI usam o .env.
+if (process.env.WORKERS_CI) Object.assign(process.env, wrangler.vars)
 
 export default defineConfig({
   plugins: [

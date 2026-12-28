@@ -77,22 +77,23 @@ A conta de administrador é separada da conta de cliente: ela entra em `/admin`,
 - Limites: `src/config/planLimits.ts` **e** `plan_limits` no banco. Mude os dois juntos, com uma migração nova.
 - Plano pago vale até o vencimento mais 3 dias. Depois a conta volta aos limites do Free, sem apagar nada nem tirar o cardápio do ar.
 
-## Deploy na Vercel
+## Deploy na Cloudflare
 
-O Vite embute variáveis `VITE_*` **no build**. Sem elas no painel da Vercel, o site quebra ou mostra tela de configuração.
+O site roda no Worker `app`, em `https://app.cardapio-pro.workers.dev`. A cada push na `main`, a Cloudflare faz o build e publica (Workers & Pages → `app` → Settings → Build). Build: `npm run build`. Deploy: `npx wrangler deploy`.
 
-1. **Project → Settings → Environment Variables**
-2. Adicione:
-   - `VITE_SUPABASE_URL` = URL do projeto (`https://xxxx.supabase.co`)
-   - `VITE_SUPABASE_ANON_KEY` = chave **anon** (JWT)
-3. Marque **Production** e **Preview** (se usar branch preview).
-4. Faça um **novo deploy** (Redeploy) depois de salvar — deploys antigos não recebem variáveis novas sozinhos.
+- **`wrangler.json`**: rotas, contador e valores do Supabase. A chave `anon` é pública (vai no JavaScript do site). Nunca coloque ali a `service_role`.
+- **`worker/index.ts`**: atende `/m/*` e `/api/*`. Robôs de prévia (WhatsApp, Facebook, Telegram e outros) recebem o nome e a foto do restaurante, e pessoas recebem o site. O resto é estático e não conta no limite.
+- **Limite grátis**: 100 mil acessos por dia ao Worker. Ele soma cada acesso no banco D1 `cardapiopro-uso`, e o administrador vê a barra em `/admin`. A tabela está em `worker/migrations`.
 
-O arquivo `vercel.json` redireciona rotas do React Router para `index.html`. Em `/m/:slug`, só os robôs de prévia (WhatsApp, Facebook, Telegram e outros) vão para `api/menu-preview.ts`, que responde com o nome e a foto do restaurante.
+Para testar localmente: `npm run build`, `npx wrangler d1 migrations apply cardapiopro-uso --local` e `npm run worker`. Depois de mudar o `wrangler.json`, rode `npm run worker:types`.
+
+### Vercel (transição)
+
+`cardapio-pro.vercel.app` continua no ar até a troca de endereço. Usa `vercel.json`, `api/menu-preview.ts` e as variáveis `VITE_SUPABASE_*` do painel. A barra de uso não aparece lá.
 
 ### Checklist antes do primeiro deploy
 
-- [ ] Variáveis `VITE_SUPABASE_*` definidas no provedor (Vercel, etc.)
+- [ ] Valores do Supabase conferidos em `wrangler.json`
 - [ ] Todos os arquivos de `supabase/migrations/` aplicados, em ordem, no mesmo projeto Supabase
 - [ ] SMTP próprio e Redirect URLs configurados; recuperação de senha testada com um email de fora da equipe
 - [ ] `src/config/legal.ts` preenchido

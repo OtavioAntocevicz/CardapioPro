@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim()
 const anon = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim()
 
-/** True quando URL e chave anon estão definidas (build/local ou Vercel). */
+/** True quando URL e chave anon estão definidas no build. */
 export const isSupabaseConfigured = Boolean(url && anon)
 
 let client: SupabaseClient | null = null
@@ -16,7 +16,7 @@ let publicClient: SupabaseClient | null = null
 export function getSupabase(): SupabaseClient {
   if (!url || !anon) {
     throw new Error(
-      'Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY. Na Vercel: Project → Settings → Environment Variables → adicione as duas e faça um novo deploy.',
+      'Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY. Localmente, copie .env.example para .env.',
     )
   }
   if (!client) {
@@ -39,7 +39,7 @@ export function getSupabase(): SupabaseClient {
 export function getSupabasePublic(): SupabaseClient {
   if (!url || !anon) {
     throw new Error(
-      'Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY. Na Vercel: Project → Settings → Environment Variables → adicione as duas e faça um novo deploy.',
+      'Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY. Localmente, copie .env.example para .env.',
     )
   }
   if (!publicClient) {

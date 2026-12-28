@@ -43,6 +43,7 @@ coverage
 
 # Deploy
 .vercel
+.wrangler
 
 # Cursor / IDE (regras compartilháveis: use AGENTS.md ou docs no repo)
 .cursor

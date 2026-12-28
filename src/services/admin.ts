@@ -20,6 +20,20 @@ export async function fetchAdminOverview(): Promise<AdminOverview> {
   return data as AdminOverview
 }
 
+export type SiteUsage = { limit: number; today: number; recentPeak: number }
+
+/** Uso diário da Cloudflare. `null` onde o contador não existe (Vercel e desenvolvimento). */
+export async function fetchSiteUsage(): Promise<SiteUsage | null> {
+  const { data } = await getSupabase().auth.getSession()
+  const res = await fetch('/api/usage', {
+    headers: { authorization: `Bearer ${data.session?.access_token ?? ''}` },
+  })
+  if (!res.headers.get('content-type')?.includes('application/json')) return null
+  const body = await res.json()
+  if (!res.ok) throw new Error(body.error)
+  return body as SiteUsage
+}
+
 export async function fetchAdminRestaurants(): Promise<AdminRestaurant[]> {
   const { data, error } = await getSupabase().rpc('admin_list_restaurants')
   if (error) throw error
