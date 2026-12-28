@@ -52,7 +52,7 @@ export function PrivacyPage() {
         </p>
         <ul>
           <li>Supabase: login, banco de dados e fotos.</li>
-          <li>Vercel: hospedagem do site.</li>
+          <li>Cloudflare e Vercel: hospedagem do site.</li>
           <li>WhatsApp (Meta): só quando você toca em um link de conversa ou envia um pedido.</li>
           <li>Google (Gmail): envio de emails da conta, como o de recuperação de senha.</li>
         </ul>

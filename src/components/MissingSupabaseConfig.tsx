@@ -13,23 +13,8 @@ export function MissingSupabaseConfig() {
           <code className="rounded bg-slate-100 px-1 py-0.5 text-xs dark:bg-slate-800">VITE_SUPABASE_ANON_KEY</code>. No Vite elas precisam existir{' '}
           <strong>no momento do build</strong> (não só no runtime).
         </p>
-        <ol className="mt-6 space-y-3 text-left text-sm text-slate-700 dark:text-slate-300">
-          <li className="flex gap-2">
-            <span className="font-semibold text-brand-600 dark:text-brand-400">1.</span>
-            No painel da Vercel: <strong>Project → Settings → Environment Variables</strong>.
-          </li>
-          <li className="flex gap-2">
-            <span className="font-semibold text-brand-600 dark:text-brand-400">2.</span>
-            Adicione as duas variáveis (mesmos nomes do <code className="text-xs">.env.example</code>), ambas marcadas para{' '}
-            <strong>Production</strong> (e Preview se usar).
-          </li>
-          <li className="flex gap-2">
-            <span className="font-semibold text-brand-600 dark:text-brand-400">3.</span>
-            <strong>Redeploy</strong> o projeto (Deployments → ⋮ → Redeploy) para o build embutir os valores.
-          </li>
-        </ol>
         <p className="mt-6 text-xs text-slate-500 dark:text-slate-500">
-          Localmente, copie <code className="text-slate-600 dark:text-slate-400">.env.example</code> para{' '}
+          Na Cloudflare, os valores ficam em <code>wrangler.json</code>. Localmente, copie <code className="text-slate-600 dark:text-slate-400">.env.example</code> para{' '}
           <code className="text-slate-600 dark:text-slate-400">.env</code> e preencha.
         </p>
       </div>

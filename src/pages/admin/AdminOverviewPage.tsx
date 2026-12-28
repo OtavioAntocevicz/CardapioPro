@@ -5,6 +5,7 @@ import { fetchAdminOverview, fetchAdminRestaurants } from '@/services/admin'
 import { formatPrice } from '@/utils/format'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
+import { SiteUsageBar } from './SiteUsageBar'
 import { isPaying, planSituation } from './planStatus'
 
 export function AdminOverviewPage() {
@@ -63,6 +64,8 @@ export function AdminOverviewPage() {
           </div>
         ))}
       </dl>
+
+      <SiteUsageBar />
 
       <h2 className="mt-10 text-xl font-bold">Precisa de você</h2>
       {todo.length === 0 ? (

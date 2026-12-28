@@ -16,7 +16,7 @@ A base é boa: React 19, TypeScript, Supabase com RLS, carregamento por rota, CI
 | Backend | Só Supabase (Auth, Postgres, Storage). As regras de negócio ficam em funções SQL |
 | Dados | `restaurants` → `menus` → `categories` → `products`, mais `platform_admins`, `admin_audit_logs` e `support_notifications` |
 | Planos | Free, Pro e Enterprise, alterados à mão pelo admin |
-| Hospedagem | Vercel (projeto `cardapio-pro`, plano Hobby) |
+| Hospedagem | Cloudflare Workers, plano grátis. A Vercel fica no ar até a troca de endereço |
 
 ## P0: feita no código
 
@@ -55,7 +55,7 @@ Revisão jurídica dos Termos e da Política de privacidade. O envio de email (S
 | Vencimento | Vale até a data mais 3 dias. Depois volta aos limites do Free sem apagar nada nem sair do ar |
 | Administração | Área `/admin` separada. Conta de administrador não tem restaurante nem entra no painel do cliente |
 
-O preço é uma aposta inicial: com os custos fixos abaixo (cerca de US$ 45 por mês), é preciso ter alguns clientes pagando para empatar. Revise depois do teste com restaurantes reais.
+O preço é uma aposta inicial: com os custos fixos abaixo (cerca de US$ 25 por mês), é preciso ter alguns clientes pagando para empatar. Revise depois do teste com restaurantes reais.
 
 ### Adiado por gerar custo
 
@@ -63,7 +63,7 @@ O preço é uma aposta inicial: com os custos fixos abaixo (cerca de US$ 45 por 
 | --- | --- |
 | Domínio e email próprios | Antes de divulgar. Os emails saem de um Gmail pessoal, com limite diário |
 | Supabase Pro (a partir de US$ 25 por mês) | O gratuito [pausa por inatividade](https://supabase.com/pricing) e não inclui backup diário |
-| Vercel Pro (US$ 20 por pessoa) | Antes de cobrar o primeiro cliente: o Hobby é [só para uso não comercial](https://vercel.com/docs/plans/hobby) |
+| Cloudflare pago (US$ 5 por mês) | Se os cardápios chegarem perto de 100 mil acessos por dia. A barra em `/admin` avisa |
 
 A confirmação de email no cadastro não tem custo. O site já está pronto para ela: basta ligar **Confirm email** no Supabase.
 

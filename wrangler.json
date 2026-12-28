@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "app",
+  "account_id": "9986d7f762bac6fa2511f6f099338c35",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/m/*", "/api/*"]
+  },
+  "vars": {
+    "VITE_SUPABASE_URL": "https://miqoudxeewqjmcfhuama.supabase.co",
+    "VITE_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1pcW91ZHhlZXdxam1jZmh1YW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5NTQ0NTMsImV4cCI6MjA5MTUzMDQ1M30.g1BudH-YizHyRPexpb76j1upsGSRsVbRs6BhEYLoMzE"
+  },
+  "d1_databases": [
+    {
+      "binding": "USAGE_DB",
+      "database_name": "cardapiopro-uso",
+      "database_id": "7f9d46ee-3f63-4950-ace4-96ccd0a9cd2f",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
