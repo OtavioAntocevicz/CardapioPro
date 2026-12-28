@@ -12,11 +12,15 @@ export function PrivacyPage() {
       <LegalSection title="Dados de quem tem conta">
         <ul>
           <li>Email e senha, para entrar no painel. A senha é guardada de forma cifrada e não temos como lê-la.</li>
-          <li>Nome do restaurante, cardápios, pratos, preços, fotos e links de redes sociais que você cadastrar.</li>
+          <li>Nome do restaurante, cardápios, categorias, pratos, preços, fotos e links de redes sociais que você cadastrar.</li>
           <li>WhatsApp e mensagem, quando você abre um chamado no Suporte ou pede um plano.</li>
           <li>Plano contratado e o histórico de mudanças de plano.</li>
         </ul>
-        <p>Nome, visual, pratos disponíveis, preços e fotos do cardápio ativo são públicos.</p>
+        <p>
+          São públicos o nome, o visual e os links do restaurante, e as categorias e os pratos disponíveis do
+          cardápio ativo. Toda foto enviada pode ser vista por quem tiver o endereço dela, mesmo que o prato
+          esteja indisponível.
+        </p>
       </LegalSection>
       <LegalSection title="Dados de quem visita um cardápio">
         <p>
@@ -33,14 +37,19 @@ export function PrivacyPage() {
       </LegalSection>
       <LegalSection title="Com quem compartilhamos">
         <p>
-          Usamos o Supabase para login, banco de dados e fotos, e a Vercel para hospedar o site. Eles tratam
-          os dados para prestar esse serviço e podem fazer isso fora do Brasil. Também podemos entregar
-          dados a autoridades quando a lei obrigar.
+          Estes fornecedores tratam dados para o serviço funcionar e podem fazer isso fora do Brasil:
         </p>
+        <ul>
+          <li>Supabase: login, banco de dados e fotos.</li>
+          <li>Vercel: hospedagem do site.</li>
+          <li>Google (Gmail): envio de emails da conta, como o de recuperação de senha.</li>
+        </ul>
         <p>
-          Algumas fontes do site são carregadas do Google Fonts. Ao abrir a página, o navegador informa ao
-          Google o endereço IP e dados técnicos do acesso.
+          Ao abrir uma página, o navegador também busca fontes no Google Fonts e, quando o restaurante usa
+          um banner da nossa galeria, a imagem no Unsplash. Esses serviços recebem o endereço IP e dados
+          técnicos do acesso.
         </p>
+        <p>Também podemos entregar dados a autoridades quando a lei obrigar.</p>
       </LegalSection>
       <LegalSection title="O que fica no seu aparelho">
         <p>
@@ -52,14 +61,16 @@ export function PrivacyPage() {
       <LegalSection title="Por quanto tempo guardamos">
         <p>
           Enquanto a conta existir. Depois do pedido de exclusão, apagamos a conta e o conteúdo, exceto o
-          que a lei mandar guardar. Cópias de segurança podem levar mais algum tempo para expirar.
+          que a lei mandar guardar. Fotos trocadas ou de pratos excluídos podem continuar guardadas até a
+          exclusão da conta, mas você pode pedir que sejam apagadas antes. Cópias de segurança podem levar mais algum tempo para expirar.
         </p>
       </LegalSection>
       <LegalSection title="Seus direitos">
         <p>
-          Pela LGPD, você pode pedir confirmação, acesso, correção, cópia e exclusão dos seus dados, e se
-          opor a um uso. Boa parte você corrige direto no painel. Para o resto, abra um chamado no Suporte.
-          Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
+          Pela LGPD, você pode pedir confirmação, acesso, correção, portabilidade e exclusão dos seus dados,
+          saber com quem são compartilhados e se opor a um uso. Boa parte você corrige direto no painel. Para
+          o resto, escreva para o email abaixo, mesmo que não tenha conta. Você também pode reclamar à
+          Agência Nacional de Proteção de Dados (ANPD).
         </p>
       </LegalSection>
       <LegalSection title="Contato">
