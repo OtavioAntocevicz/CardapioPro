@@ -1,15 +1,8 @@
-import type {
-  AdminAuditLog,
-  AdminRestaurantUsage,
-  Plan,
-  PublicRestaurant,
-  Restaurant,
-  SubscriptionStatus,
-} from '@/types/database'
+import type { PublicRestaurant, Restaurant, RestaurantContact } from '@/types/database'
 import type { RestaurantTheme } from '@/types/theme'
+import { parseRestaurantTheme } from '@/utils/menuTheme'
+import { removeImages, uploadImage } from './storage'
 import { getSupabase, getSupabasePublic } from './supabase'
-
-const BUCKET = 'product-images'
 
 export async function fetchMyRestaurant(): Promise<Restaurant | null> {
   const { data: userData, error: userError } = await getSupabase().auth.getUser()
@@ -29,17 +22,11 @@ export async function fetchMyRestaurant(): Promise<Restaurant | null> {
   return (data as Restaurant | undefined) ?? null
 }
 
-/** Cardápio público por slug (cliente anon — políticas RLS `to anon`). */
+/** Só os dados públicos. Visual e pedidos vêm desligados quando o plano pago venceu. */
 export async function fetchRestaurantBySlug(slug: string): Promise<PublicRestaurant | null> {
-  const { data, error } = await getSupabasePublic()
-    .from('restaurants')
-    // O visitante só tem permissão nestas colunas: `*` falha.
-    .select('id, name, slug, theme')
-    .eq('slug', slug)
-    .maybeSingle()
-
+  const { data, error } = await getSupabasePublic().rpc('public_restaurant', { p_slug: slug })
   if (error) throw error
-  return data
+  return data as PublicRestaurant | null
 }
 
 /** Limite do plano, plano herdado e cardápio "Principal" são resolvidos no banco. */
@@ -90,84 +77,28 @@ export async function updateMyRestaurantTheme(theme: RestaurantTheme): Promise<R
     .single()
 
   if (error) throw error
+  const previous = parseRestaurantTheme(existing.theme)
+  await removeImages(
+    [previous.logo_url, previous.header_banner_url].filter(
+      (url) => url !== theme.logo_url && url !== theme.header_banner_url,
+    ),
+  )
   return data as Restaurant
 }
 
-/** Logo do cardápio (mesmo bucket e RLS que imagens de produto; caminho fixo com upsert). */
-export async function uploadRestaurantLogo(restaurantId: string, file: File): Promise<string> {
-  const ext = file.name.split('.').pop()?.toLowerCase() || 'png'
-  const safeExt = ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext) ? ext : 'png'
-  const path = `${restaurantId}/branding/logo.${safeExt}`
+export async function updateMyRestaurantContact(
+  id: string,
+  contact: RestaurantContact,
+): Promise<void> {
+  const { error } = await getSupabase().from('restaurants').update(contact).eq('id', id)
+  if (error) throw error
+}
 
-  const { error: upError } = await getSupabase().storage
-    .from(BUCKET)
-    .upload(path, file, { cacheControl: '3600', upsert: true })
-
-  if (upError) throw upError
-
-  const { data } = getSupabase().storage.from(BUCKET).getPublicUrl(path)
-  return data.publicUrl
+export function uploadRestaurantLogo(restaurantId: string, file: File): Promise<string> {
+  return uploadImage(`${restaurantId}/branding`, file, { maxSize: 600, transparent: true })
 }
 
 /** Banner de capa do cabeçalho público. */
-export async function uploadRestaurantBanner(restaurantId: string, file: File): Promise<string> {
-  const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
-  const safeExt = ['jpg', 'jpeg', 'png', 'webp'].includes(ext) ? ext : 'jpg'
-  const path = `${restaurantId}/branding/banner.${safeExt}`
-
-  const { error: upError } = await getSupabase().storage
-    .from(BUCKET)
-    .upload(path, file, { cacheControl: '3600', upsert: true })
-
-  if (upError) throw upError
-
-  const { data } = getSupabase().storage.from(BUCKET).getPublicUrl(path)
-  return data.publicUrl
-}
-
-export async function fetchAllRestaurantsAdmin(): Promise<AdminRestaurantUsage[]> {
-  const { data, error } = await getSupabase().rpc('admin_restaurants_usage')
-
-  if (error) throw error
-  return (data ?? []) as AdminRestaurantUsage[]
-}
-
-export async function adminSetRestaurantPlan(restaurantId: string, plan: Plan): Promise<void> {
-  const { error } = await getSupabase().rpc('admin_set_restaurant_plan_status', {
-    p_restaurant_id: restaurantId,
-    p_plan: plan,
-    p_status: 'manual',
-    p_period_end: null,
-    p_note: null,
-  })
-  if (error) throw error
-}
-
-export async function adminSetRestaurantPlanStatus(input: {
-  restaurantId: string
-  plan: Plan
-  status: SubscriptionStatus
-  periodEnd?: string | null
-  note?: string | null
-}): Promise<void> {
-  const { error } = await getSupabase().rpc('admin_set_restaurant_plan_status', {
-    p_restaurant_id: input.restaurantId,
-    p_plan: input.plan,
-    p_status: input.status,
-    p_period_end: input.periodEnd ?? null,
-    p_note: input.note ?? null,
-  })
-  if (error) throw error
-}
-
-export async function fetchAdminAuditLogs(restaurantId: string): Promise<AdminAuditLog[]> {
-  const { data, error: listError } = await getSupabase()
-    .from('admin_audit_logs')
-    .select('*')
-    .eq('restaurant_id', restaurantId)
-    .order('created_at', { ascending: false })
-    .limit(20)
-
-  if (listError) throw listError
-  return (data ?? []) as AdminAuditLog[]
+export function uploadRestaurantBanner(restaurantId: string, file: File): Promise<string> {
+  return uploadImage(`${restaurantId}/branding`, file, { maxSize: 1600 })
 }

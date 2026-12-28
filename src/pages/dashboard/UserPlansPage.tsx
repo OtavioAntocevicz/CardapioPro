@@ -1,12 +1,16 @@
 import { PlansComparisonTable } from '@/components/plans/PlansComparisonTable'
+import { PlanNotice } from '@/components/PlanNotice'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Spinner } from '@/components/ui/Spinner'
 import { Textarea } from '@/components/ui/Textarea'
+import { effectivePlan } from '@/config/planLimits'
 import { PLAN_MARKETING } from '@/data/plans'
 import { fetchMyRestaurant } from '@/services/restaurants'
 import { createSupportNotification } from '@/services/supportNotifications'
+import { errorMessage } from '@/utils/errors'
+import { formatDate } from '@/utils/date'
 import { useMutation } from '@tanstack/react-query'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -15,7 +19,7 @@ import { Link } from 'react-router-dom'
 export function UserPlansPage() {
   const restaurantQuery = useQuery({ queryKey: ['my-restaurant'], queryFn: fetchMyRestaurant })
   const restaurant = restaurantQuery.data
-  const current = restaurant?.plan
+  const current = restaurant ? effectivePlan(restaurant) : undefined
   const [whatsapp, setWhatsapp] = useState('')
   const [message, setMessage] = useState('')
   const [localError, setLocalError] = useState<string | null>(null)
@@ -45,10 +49,11 @@ export function UserPlansPage() {
 
   return (
     <div className="mx-auto max-w-5xl">
+      {restaurant ? <PlanNotice restaurant={restaurant} /> : null}
       <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Planos</h1>
       <p className="mt-1 max-w-2xl text-slate-600 dark:text-slate-400">
-        Compare o que cada nível oferece. A assinatura paga (Pro e Enterprise) será integrada em breve; por
-        enquanto o plano da sua conta pode ser ajustado pelo suporte ou pela equipe da plataforma.
+        O pagamento é por Pix. Envie o pedido abaixo e combinamos pelo WhatsApp. O plano é liberado depois da
+        confirmação do pagamento.
       </p>
 
       {restaurant ? (
@@ -58,8 +63,9 @@ export function UserPlansPage() {
             <span className="text-brand-800 dark:text-brand-200">
               {PLAN_MARKETING[current ?? 'free'].name}
             </span>
-            {' — '}
-            {PLAN_MARKETING[current ?? 'free'].priceNote}
+            {current !== 'free' && restaurant.current_period_end
+              ? `, até ${formatDate(restaurant.current_period_end)}`
+              : null}
           </p>
         </Card>
       ) : (
@@ -103,7 +109,7 @@ export function UserPlansPage() {
           >
             <p className="text-sm font-medium text-slate-800 dark:text-slate-100">Solicitar plano</p>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Isso cria uma notificação para o admin com seu restaurante e contato.
+              Respondemos pelo WhatsApp que você informar.
             </p>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
               <Input
@@ -121,7 +127,7 @@ export function UserPlansPage() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 rows={3}
-                placeholder="Ex.: Quero migrar para o Pro e entender valores."
+                placeholder="Ex.: Quero assinar o Pro."
               />
             </div>
             {localError ? (
@@ -129,7 +135,7 @@ export function UserPlansPage() {
             ) : null}
             {requestMut.isError ? (
               <p className="mt-2 text-sm text-red-600 dark:text-red-300">
-                {(requestMut.error as Error).message}
+                {errorMessage(requestMut.error, 'Não foi possível enviar.')}
               </p>
             ) : null}
             {requestMut.isSuccess ? (

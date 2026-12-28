@@ -1,32 +1,30 @@
+import { MoveButtons } from '@/components/ui/MoveButtons'
 import { Button } from '@/components/ui/Button'
 import { buttonClass } from '@/components/ui/buttonClass'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/Input'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { limitMessage } from '@/config/planLimits'
 import { Select } from '@/components/ui/Select'
 import { Spinner } from '@/components/ui/Spinner'
 import {
   createCategory,
   deleteCategory,
   fetchCategories,
+  reorderCategories,
   updateCategory,
 } from '@/services/categories'
 import { fetchMenus } from '@/services/menus'
 import { fetchMyRestaurant } from '@/services/restaurants'
+import type { Category } from '@/types/database'
+import { move } from '@/utils/move'
 import { getSelectedMenuId, setSelectedMenuId } from '@/utils/menuSelection'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Tags, Trash2 } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-
-function getLimitMessage(message: string): string {
-  if (message.includes('plan_limit_exceeded:max_categories_per_menu')) {
-    return 'Você atingiu o limite de categorias por cardápio no seu plano.'
-  }
-  return message
-}
 
 export function CategoriesPage() {
   const qc = useQueryClient()
@@ -65,6 +63,12 @@ export function CategoriesPage() {
   const deleteMut = useMutation({
     mutationFn: (id: string) => deleteCategory(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['categories', restaurantId] }),
+  })
+
+  const orderMut = useMutation({
+    mutationFn: (list: Category[]) => reorderCategories(restaurantId!, list.map((c) => c.id)),
+    onMutate: (list) => qc.setQueryData(['categories', restaurantId, effectiveMenuId], list),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['categories', restaurantId] }),
   })
 
   const [newName, setNewName] = useState('')
@@ -142,7 +146,7 @@ export function CategoriesPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Categorias" description="Organize itens do cardápio em seções." />
+      <PageHeader title="Categorias" description="As seções do cardápio, na ordem em que o cliente vê." />
       <div className="mt-6 sm:max-w-xs">
         <Select
           id="menu-select"
@@ -182,7 +186,7 @@ export function CategoriesPage() {
         </form>
         {createMut.isError ? (
           <p className="mt-3 text-sm text-amber-700 dark:text-amber-300">
-            {getLimitMessage((createMut.error as Error).message)}{' '}
+            {limitMessage((createMut.error as Error).message)}{' '}
             <Link to="/app/plans" className="underline">
               Ver planos disponíveis
             </Link>
@@ -203,7 +207,7 @@ export function CategoriesPage() {
           />
         ) : (
           <ul className="flex flex-col gap-2">
-            {listQuery.data?.map((c) => (
+            {listQuery.data?.map((c, index, list) => (
               <li key={c.id}>
                 <Card className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                   {editingId === c.id ? (
@@ -228,7 +232,13 @@ export function CategoriesPage() {
                       <span className="min-w-0 truncate font-medium text-slate-900 dark:text-slate-100">
                         {c.name}
                       </span>
-                      <div className="flex shrink-0 gap-2">
+                      <div className="flex shrink-0 items-center gap-2">
+                        <MoveButtons
+                          name={c.name}
+                          isFirst={index === 0}
+                          isLast={index === list.length - 1}
+                          onMove={(step) => orderMut.mutate(move(list, index, step))}
+                        />
                         <Button
                           type="button"
                           variant="secondary"

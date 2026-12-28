@@ -1,3 +1,5 @@
+import type { OpeningHours } from '@/utils/openingHours'
+
 export type Plan = 'free' | 'pro' | 'enterprise'
 export type SubscriptionStatus = 'active' | 'trialing' | 'paused' | 'canceled' | 'manual'
 
@@ -12,12 +14,38 @@ export interface Restaurant {
   updated_by_admin_id: string | null
   updated_at: string
   created_at: string
+  address: string | null
+  phone: string | null
+  whatsapp: string | null
+  /** Ver `OpeningHours`; vindo do Supabase como jsonb. */
+  opening_hours: unknown
+  time_zone: string
+  orders_enabled: boolean
+  delivery_enabled: boolean
   /** Configuração do cardápio público; vindo do Supabase como jsonb. */
   theme?: unknown
 }
 
 /** O que o visitante do cardápio pode ler. */
-export type PublicRestaurant = Pick<Restaurant, 'id' | 'name' | 'slug' | 'theme'>
+export type PublicRestaurant = Pick<
+  Restaurant,
+  | 'id'
+  | 'name'
+  | 'slug'
+  | 'theme'
+  | 'address'
+  | 'phone'
+  | 'whatsapp'
+  | 'opening_hours'
+  | 'time_zone'
+  | 'orders_enabled'
+  | 'delivery_enabled'
+>
+
+export type RestaurantContact = Pick<
+  Restaurant,
+  'address' | 'phone' | 'whatsapp' | 'time_zone' | 'orders_enabled' | 'delivery_enabled'
+> & { opening_hours: OpeningHours | null }
 
 export interface Menu {
   id: string
@@ -33,6 +61,7 @@ export interface Category {
   restaurant_id: string
   menu_id: string
   name: string
+  position: number
   created_at: string
 }
 
@@ -49,10 +78,11 @@ export interface Product {
   image_url: string | null
   is_available: boolean
   highlight_badge: ProductHighlightBadge | null
+  position: number
   created_at: string
 }
 
-export type ProductInsert = Omit<Product, 'id' | 'created_at'>
+export type ProductInsert = Omit<Product, 'id' | 'created_at' | 'position'>
 export type ProductUpdate = Partial<
   Pick<
     Product,
@@ -60,17 +90,39 @@ export type ProductUpdate = Partial<
   >
 >
 
-export interface AdminRestaurantUsage {
-  restaurant_id: string
-  restaurant_name: string
-  restaurant_slug: string
-  user_id: string
+export interface AdminRestaurant {
+  id: string
+  name: string
+  slug: string
+  owner_email: string
+  owner_is_admin: boolean
+  whatsapp: string | null
   plan: Plan
+  effective_plan: Plan
   subscription_status: SubscriptionStatus
   current_period_end: string | null
   menus_count: number
   categories_count: number
   products_count: number
+  created_at: string
+}
+
+export interface AdminOverview {
+  accounts: number
+  accounts_without_restaurant: number
+  open_tickets: number
+  recent_errors: number
+}
+
+export interface ClientError {
+  id: string
+  message: string
+  stack: string | null
+  path: string | null
+  browser: string | null
+  occurrences: number
+  first_seen_at: string
+  last_seen_at: string
 }
 
 export interface AdminAuditLog {
@@ -83,6 +135,7 @@ export interface AdminAuditLog {
   old_status: SubscriptionStatus | null
   new_status: SubscriptionStatus | null
   note: string | null
+  new_period_end: string | null
   created_at: string
 }
 

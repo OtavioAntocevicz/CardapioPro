@@ -19,7 +19,7 @@ export function PublicSocialFloat({ instagramUrl, facebookUrl }: PublicSocialFlo
 
   return (
     <div
-      className="fixed bottom-20 right-4 z-30 flex flex-col gap-2 lg:bottom-6"
+      className="fixed bottom-24 right-4 z-10 flex flex-col gap-2"
       aria-label="Redes sociais"
     >
       {links.map(({ href, label, short }) => (

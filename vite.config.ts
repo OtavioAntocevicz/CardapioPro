@@ -40,6 +40,6 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: true,
-    include: ['src/**/*.{test,spec}.{ts,tsx}', 'supabase/tests/**/*.test.ts'],
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'supabase/tests/**/*.test.ts', 'tests/**/*.test.ts'],
   },
 })

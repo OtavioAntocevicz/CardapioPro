@@ -340,7 +340,7 @@ const HOUSE_BODY = '"Figtree Variable", ui-sans-serif, system-ui, sans-serif'
 const HOUSE_HEADING = '"Gabarito Variable", "Figtree Variable", ui-sans-serif, sans-serif'
 
 /** Visual padrão do CardápioPro, para restaurantes sem tema próprio. */
-const HOUSE_TONES: Record<'light' | 'dark', MenuTone> = {
+export const HOUSE_TONES: Record<'light' | 'dark', MenuTone> = {
   light: {
     background: '#f4f7f5',
     text: '#16231d',

@@ -1,9 +1,11 @@
+import { MoveButtons } from '@/components/ui/MoveButtons'
 import { Button } from '@/components/ui/Button'
 import { buttonClass } from '@/components/ui/buttonClass'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/Input'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { limitMessage } from '@/config/planLimits'
 import { Select } from '@/components/ui/Select'
 import { Spinner } from '@/components/ui/Spinner'
 import { Textarea } from '@/components/ui/Textarea'
@@ -14,6 +16,7 @@ import {
   createProduct,
   deleteProduct,
   fetchProducts,
+  reorderProducts,
   updateProduct,
   uploadProductImage,
 } from '@/services/products'
@@ -21,22 +24,14 @@ import type { Product, ProductHighlightBadge } from '@/types/database'
 import { errorMessage } from '@/utils/errors'
 import { formatPrice, parsePrice, priceToInput } from '@/utils/format'
 import { HIGHLIGHT_BADGE_OPTIONS } from '@/utils/productBadges'
+import { removeImages } from '@/services/storage'
+import { move } from '@/utils/move'
 import { getSelectedMenuId, setSelectedMenuId } from '@/utils/menuSelection'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ImagePlus, Package, Pencil, Plus, Trash2, X } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-
-function getLimitMessage(message: string): string {
-  if (message.includes('plan_limit_exceeded:max_products_per_category')) {
-    return 'Você atingiu o limite de produtos por categoria no seu plano.'
-  }
-  if (message.includes('plan_limit_exceeded:max_products_per_menu')) {
-    return 'Você atingiu o limite de produtos deste cardápio no seu plano.'
-  }
-  return message
-}
 
 export function ProductsPage() {
   const qc = useQueryClient()
@@ -69,12 +64,18 @@ export function ProductsPage() {
   })
 
   const [categoryFilter, setCategoryFilter] = useState<string>('all')
+  /** Na mesma ordem do cardápio público: por categoria e, por último, os sem categoria. */
+  const products = useMemo(() => {
+    const rank = new Map((categoriesQuery.data ?? []).map((c, i) => [c.id, i]))
+    const of = (p: Product) => rank.get(p.category_id ?? '') ?? rank.size
+    return [...(productsQuery.data ?? [])].sort((a, b) => of(a) - of(b))
+  }, [productsQuery.data, categoriesQuery.data])
   const filtered = useMemo(() => {
-    const list = productsQuery.data ?? []
+    const list = products
     if (categoryFilter === 'all') return list
     if (categoryFilter === 'none') return list.filter((p) => !p.category_id)
     return list.filter((p) => p.category_id === categoryFilter)
-  }, [productsQuery.data, categoryFilter])
+  }, [products, categoryFilter])
 
   const toggleMut = useMutation({
     mutationFn: ({ id, is_available }: { id: string; is_available: boolean }) =>
@@ -85,6 +86,19 @@ export function ProductsPage() {
   const deleteMut = useMutation({
     mutationFn: deleteProduct,
     onSuccess: () => qc.invalidateQueries({ queryKey: ['products', restaurantId] }),
+  })
+
+  const orderMut = useMutation({
+    mutationFn: ({ siblings }: { siblings: Product[] }) =>
+      reorderProducts(restaurantId!, siblings.map((p) => p.id)),
+    onMutate: ({ siblings }) => {
+      const ids = new Set(siblings.map((p) => p.id))
+      qc.setQueryData<Product[]>(['products', restaurantId, effectiveMenuId], (old) => [
+        ...(old ?? []).filter((p) => !ids.has(p.id)),
+        ...siblings,
+      ])
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['products', restaurantId] }),
   })
 
   const [modal, setModal] = useState<'create' | { edit: Product } | null>(null)
@@ -145,7 +159,7 @@ export function ProductsPage() {
     <div className="mx-auto max-w-5xl">
       <PageHeader
         title="Produtos"
-        description="Imagens, preços e disponibilidade."
+        description="Preços, fotos, disponibilidade e a ordem dentro de cada categoria."
         actions={
           <Button type="button" onClick={() => setModal('create')}>
             <Plus className="h-4 w-4" aria-hidden />
@@ -203,8 +217,11 @@ export function ProductsPage() {
             }
           />
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((p) => (
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {filtered.map((p) => {
+              const siblings = products.filter((s) => s.category_id === p.category_id)
+              const index = siblings.indexOf(p)
+              return (
               <li key={p.id}>
                 <Card className="flex h-full flex-col gap-3 p-4">
                   <div className="flex gap-3">
@@ -249,6 +266,12 @@ export function ProductsPage() {
                       Disponível
                     </label>
                     <span className="grow" />
+                    <MoveButtons
+                      name={p.name}
+                      isFirst={index === 0}
+                      isLast={index === siblings.length - 1}
+                      onMove={(step) => orderMut.mutate({ siblings: move(siblings, index, step) })}
+                    />
                     <Button
                       type="button"
                       variant="secondary"
@@ -264,9 +287,9 @@ export function ProductsPage() {
                       size="sm"
                       aria-label={`Excluir ${p.name}`}
                       title="Excluir"
-                      loading={deleteMut.isPending && deleteMut.variables === p.id}
+                      loading={deleteMut.isPending && deleteMut.variables.id === p.id}
                       onClick={() => {
-                        if (confirm(`Excluir o produto "${p.name}"?`)) deleteMut.mutate(p.id)
+                        if (confirm(`Excluir o produto "${p.name}"?`)) deleteMut.mutate(p)
                       }}
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden />
@@ -274,7 +297,8 @@ export function ProductsPage() {
                   </div>
                 </Card>
               </li>
-            ))}
+              )
+            })}
           </ul>
         )}
       </div>
@@ -322,10 +346,11 @@ function ProductModal({
     editing?.highlight_badge ?? '',
   )
   const [file, setFile] = useState<File | null>(null)
+  const [removePhoto, setRemovePhoto] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const filePreview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file])
-  const previewUrl = filePreview ?? editing?.image_url ?? null
+  const previewUrl = filePreview ?? (removePhoto ? null : editing?.image_url) ?? null
 
   useEffect(() => {
     return () => {
@@ -351,7 +376,7 @@ function ProductModal({
     }
     setLoading(true)
     try {
-      let imageUrl: string | null = editing?.image_url ?? null
+      let imageUrl: string | null = (removePhoto ? null : editing?.image_url) ?? null
       if (file) {
         imageUrl = await uploadProductImage(restaurantId, file)
       }
@@ -364,6 +389,7 @@ function ProductModal({
           image_url: imageUrl,
           highlight_badge: highlightBadge || null,
         })
+        if (editing.image_url !== imageUrl) await removeImages([editing.image_url])
       } else {
         await createProduct({
           restaurant_id: restaurantId,
@@ -379,7 +405,7 @@ function ProductModal({
       }
       onSaved()
     } catch (err) {
-      setError(getLimitMessage(errorMessage(err, 'Erro ao salvar')))
+      setError(limitMessage(errorMessage(err, 'Erro ao salvar')))
     } finally {
       setLoading(false)
     }
@@ -485,6 +511,17 @@ function ProductModal({
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
             </div>
+            {editing?.image_url && !file ? (
+              <label className="mt-1 flex w-fit cursor-pointer items-center gap-2.5 text-sm">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-brand-600"
+                  checked={removePhoto}
+                  onChange={(e) => setRemovePhoto(e.target.checked)}
+                />
+                Tirar a foto deste prato
+              </label>
+            ) : null}
           </div>
           {error ? (
             <p className="text-sm text-red-600 dark:text-red-300">

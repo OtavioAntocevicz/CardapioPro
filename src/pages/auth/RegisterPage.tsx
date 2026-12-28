@@ -14,6 +14,7 @@ export function RegisterPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [confirmEmail, setConfirmEmail] = useState<string | null>(null)
 
   if (initialized && user) {
     return <Navigate to="/app" replace />
@@ -36,15 +37,32 @@ export function RegisterPage() {
     const { data, error: err } = await getSupabase().auth.signUp({
       email: normalizedEmail,
       password,
+      options: { emailRedirectTo: `${window.location.origin}/app` },
     })
     setLoading(false)
     if (err) {
-      setError(err.message)
+      setError(
+        err.code === 'user_already_exists' ? 'Este email já tem conta. Entre ou recupere a senha.' : err.message,
+      )
       return
     }
-    if (!data.session) {
-      setError('Cadastro criado, mas a sessão não foi iniciada. Tente entrar na tela de login.')
-    }
+    // Com a confirmação de email ligada no Supabase, a sessão só começa pelo link do email.
+    if (!data.session) setConfirmEmail(normalizedEmail)
+  }
+
+  if (confirmEmail) {
+    return (
+      <AuthLayout title="Confirme seu email" subtitle={`Enviamos um link para ${confirmEmail}.`}>
+        <p>
+          Abra o link para começar. Se não chegar em alguns minutos, veja a caixa de spam. Se você já tinha
+          conta com este email,{' '}
+          <Link to="/login" className="font-semibold underline underline-offset-4">
+            entre aqui
+          </Link>
+          .
+        </p>
+      </AuthLayout>
+    )
   }
 
   return (

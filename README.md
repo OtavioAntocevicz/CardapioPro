@@ -4,7 +4,7 @@ SaaS de cardápio digital para restaurantes: painel admin (categorias, produtos,
 
 ## Pré-requisitos
 
-- Node.js 20+ (recomendado)
+- Node.js 22 ou mais novo
 - Conta e projeto no [Supabase](https://supabase.com)
 
 ## Configuração
@@ -27,7 +27,8 @@ SaaS de cardápio digital para restaurantes: painel admin (categorias, produtos,
 3. No Supabase, execute os arquivos de `supabase/migrations/` (SQL Editor → colar e rodar **um arquivo inteiro por vez**, nesta ordem):
 
    - `supabase/migrations/20260507150000_full_schema_single_file.sql` — schema único (menus, planos, auditoria, tema `jsonb`, RLS etc.; compatível com projeto novo ou base já existente)
-   - `supabase/migrations/20261227200000_p0_security_and_onboarding.sql`: permissões, limites de plano no banco e cardápio inicial. Pode rodar mais de uma vez. Se reexecutar o primeiro arquivo, rode este de novo em seguida
+   - `supabase/migrations/20261227200000_p0_security_and_onboarding.sql`: permissões, limites de plano no banco e cardápio inicial. Pode rodar mais de uma vez. Se reexecutar o primeiro arquivo, rode este e os seguintes de novo
+   - `supabase/migrations/20261228010000_p1_plans_orders_admin.sql`: vencimento, limites novos, contato, ordem, erros e administração
 
 4. Em Authentication:
 
@@ -52,20 +53,29 @@ Regras para as migrações:
 - Sem `begin`/`commit`: a integração já roda cada arquivo em uma transação.
 - O site e o banco publicam em paralelo. A migração precisa funcionar também com a versão anterior do site.
 
-### Administrar planos (você, dono da plataforma)
+### Administração (você, dono da plataforma)
 
-Não é obrigatório “ver todos os logins” no app: emails e contas ficam em **Supabase → Authentication → Users**. Para mudar o **plano** de um restaurante pelo painel:
+A conta de administrador é separada da conta de cliente: ela entra em `/admin`, não tem restaurante e não acessa o painel `/app`. Para ter um restaurante seu, use outro email.
 
-1. No SQL Editor (uma vez), inclua seu usuário como admin da plataforma. O `user_id` é o UUID do seu usuário em Authentication → Users:
+1. No SQL Editor (uma vez), inclua seu usuário. O `user_id` é o UUID em Authentication → Users:
 
    ```sql
    insert into public.platform_admins (user_id)
    values ('cole-aqui-o-uuid-do-seu-usuario');
    ```
 
-2. Faça login no CardápioPro e abra **Planos (admin)** no menu lateral (`/app/admin/plans`). Lá você altera `free` / `pro` / `enterprise` por restaurante. A lista mostra o `user_id` do dono; use-o para cruzar com a lista de usuários no Supabase se precisar do email.
+2. Entre pelo mesmo `/login`. O site leva o administrador para `/admin`:
 
-Se a criação do schema falhar por **restaurante duplicado por usuário** (em bases já existentes), apague ou una linhas extras na tabela `restaurants` (mesmo `user_id`) antes de reaplicar.
+   - **Resumo**: receita, planos vencendo, chamados e erros recentes.
+   - **Restaurantes**: plano, vencimento, anotação do pagamento, histórico e troca de dono.
+   - **Chamados**: pedidos de plano e suporte, com link para o WhatsApp.
+   - **Erros do site**: falhas no navegador de clientes e visitantes.
+
+### Planos e vencimento
+
+- Preço do Pro: `PRO_MONTHLY_PRICE` em `src/data/plans.ts`.
+- Limites: `src/config/planLimits.ts` **e** `plan_limits` no banco. Mude os dois juntos, com uma migração nova.
+- Plano pago vale até o vencimento mais 3 dias. Depois a conta volta aos limites do Free, sem apagar nada nem tirar o cardápio do ar.
 
 ## Deploy na Vercel
 
@@ -78,7 +88,7 @@ O Vite embute variáveis `VITE_*` **no build**. Sem elas no painel da Vercel, o 
 3. Marque **Production** e **Preview** (se usar branch preview).
 4. Faça um **novo deploy** (Redeploy) depois de salvar — deploys antigos não recebem variáveis novas sozinhos.
 
-O arquivo `vercel.json` redireciona rotas do React Router para `index.html`.
+O arquivo `vercel.json` redireciona rotas do React Router para `index.html`. Em `/m/:slug`, só os robôs de prévia (WhatsApp, Facebook, Telegram e outros) vão para `api/menu-preview.ts`, que responde com o nome e a foto do restaurante.
 
 ### Checklist antes do primeiro deploy
 
@@ -90,7 +100,7 @@ O arquivo `vercel.json` redireciona rotas do React Router para `index.html`.
 
 ## CI (GitHub Actions)
 
-No push/PR para `main` ou `master`, o workflow `.github/workflows/ci.yml` roda `lint`, `test:run` e `build`. Use **Node 20+** localmente para espelhar o CI.
+No push/PR para `main` ou `master`, o workflow `.github/workflows/ci.yml` roda `lint`, `test:run` e `build`. O CI usa Node 24.
 
 Os testes de `supabase/tests` executam as migrações reais em um Postgres em memória (PGlite) e conferem permissões e limites. Não precisam de Docker nem de um projeto Supabase.
 

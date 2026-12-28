@@ -1,11 +1,12 @@
-import { AdminRoute } from '@/components/AdminRoute'
+import { AreaRoute } from '@/components/AreaRoute'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { Spinner } from '@/components/ui/Spinner'
 import { RESET_PASSWORD_PATH } from '@/config/routes'
+import { AdminLayout } from '@/layouts/AdminLayout'
 import { DashboardLayout } from '@/layouts/DashboardLayout'
 import { PublicMenuOutlet } from '@/routes/PublicMenuOutlet'
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 
 const LandingPage = lazy(() =>
   import('@/pages/LandingPage').then((m) => ({ default: m.LandingPage })),
@@ -60,13 +61,20 @@ const MenusPage = lazy(() =>
 const ProductsPage = lazy(() =>
   import('@/pages/dashboard/ProductsPage').then((m) => ({ default: m.ProductsPage })),
 )
-const AdminPlansPage = lazy(() =>
-  import('@/pages/dashboard/AdminPlansPage').then((m) => ({ default: m.AdminPlansPage })),
+const AdminOverviewPage = lazy(() =>
+  import('@/pages/admin/AdminOverviewPage').then((m) => ({ default: m.AdminOverviewPage })),
 )
-const AdminNotificationsPage = lazy(() =>
-  import('@/pages/dashboard/AdminNotificationsPage').then((m) => ({
-    default: m.AdminNotificationsPage,
-  })),
+const AdminRestaurantsPage = lazy(() =>
+  import('@/pages/admin/AdminRestaurantsPage').then((m) => ({ default: m.AdminRestaurantsPage })),
+)
+const AdminRestaurantPage = lazy(() =>
+  import('@/pages/admin/AdminRestaurantPage').then((m) => ({ default: m.AdminRestaurantPage })),
+)
+const AdminTicketsPage = lazy(() =>
+  import('@/pages/admin/AdminTicketsPage').then((m) => ({ default: m.AdminTicketsPage })),
+)
+const AdminErrorsPage = lazy(() =>
+  import('@/pages/admin/AdminErrorsPage').then((m) => ({ default: m.AdminErrorsPage })),
 )
 
 function RouteFallback() {
@@ -92,19 +100,27 @@ export function AppRoutes() {
         <Route path="/m/:slug" element={<PublicMenuOutlet />} />
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/app" element={<DashboardLayout />}>
-            <Route index element={<DashboardOverview />} />
-            <Route path="settings" element={<RestaurantSettingsPage />} />
-            <Route path="personalizacao" element={<CustomizationPage />} />
-            <Route path="plans" element={<UserPlansPage />} />
-            <Route path="support" element={<SupportPage />} />
-            <Route path="menus" element={<MenusPage />} />
-            <Route path="categories" element={<CategoriesPage />} />
-            <Route path="products" element={<ProductsPage />} />
-            <Route path="admin" element={<AdminRoute />}>
-              <Route index element={<Navigate to="plans" replace />} />
-              <Route path="plans" element={<AdminPlansPage />} />
-              <Route path="notifications" element={<AdminNotificationsPage />} />
+          <Route element={<AreaRoute area="client" />}>
+            <Route path="/app" element={<DashboardLayout />}>
+              <Route index element={<DashboardOverview />} />
+              <Route path="settings" element={<RestaurantSettingsPage />} />
+              <Route path="personalizacao" element={<CustomizationPage />} />
+              <Route path="plans" element={<UserPlansPage />} />
+              <Route path="support" element={<SupportPage />} />
+              <Route path="menus" element={<MenusPage />} />
+              <Route path="categories" element={<CategoriesPage />} />
+              <Route path="products" element={<ProductsPage />} />
+            </Route>
+            {/* Endereço antigo da administração: AreaRoute leva o admin para /admin. */}
+            <Route path="/app/admin/*" element={<NotFoundPage />} />
+          </Route>
+          <Route element={<AreaRoute area="admin" />}>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminOverviewPage />} />
+              <Route path="restaurantes" element={<AdminRestaurantsPage />} />
+              <Route path="restaurantes/:id" element={<AdminRestaurantPage />} />
+              <Route path="chamados" element={<AdminTicketsPage />} />
+              <Route path="erros" element={<AdminErrorsPage />} />
             </Route>
           </Route>
         </Route>
