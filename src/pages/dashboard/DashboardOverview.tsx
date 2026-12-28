@@ -1,11 +1,13 @@
+import { PlanNotice } from '@/components/PlanNotice'
 import { Button } from '@/components/ui/Button'
 import { buttonClass } from '@/components/ui/buttonClass'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Spinner } from '@/components/ui/Spinner'
 import { PLAN_MARKETING } from '@/data/plans'
-import { getPlanLimits } from '@/config/planLimits'
+import { effectivePlan, getPlanLimits } from '@/config/planLimits'
 import { fetchCategories } from '@/services/categories'
+import { fetchMenus } from '@/services/menus'
 import { createRestaurant, fetchMyRestaurant } from '@/services/restaurants'
 import { fetchProducts } from '@/services/products'
 import { downloadMenuPdf } from '@/utils/menuPdf'
@@ -49,9 +51,11 @@ export function DashboardOverview() {
     queryKey: ['dashboard-menu-export', restaurant?.id],
     queryFn: async () => {
       if (!restaurant) throw new Error('Restaurante não carregado')
+      const active = (await fetchMenus(restaurant.id)).find((m) => m.is_active)
+      if (!active) return { categories: [], products: [] }
       const [categories, products] = await Promise.all([
-        fetchCategories(restaurant.id),
-        fetchProducts(restaurant.id),
+        fetchCategories(restaurant.id, active.id),
+        fetchProducts(restaurant.id, active.id),
       ])
       return { categories, products }
     },
@@ -121,7 +125,7 @@ export function DashboardOverview() {
     typeof window !== 'undefined' && restaurant
       ? `${window.location.origin}/m/${restaurant.slug}`
       : ''
-  const limits = getPlanLimits(restaurant?.plan)
+  const limits = getPlanLimits(restaurant)
 
   if (restaurantQuery.isLoading) {
     return (
@@ -193,7 +197,7 @@ export function DashboardOverview() {
       <div className="mx-auto max-w-lg">
         <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Criar restaurante</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
-          Defina o nome e o endereço público do cardápio (slug). O slug deve ser único.
+          Escolha o nome e o final do link do cardápio. Dá para mudar depois.
         </p>
         <Card className="mt-6">
           <form onSubmit={handleCreate} className="flex flex-col gap-4">
@@ -206,7 +210,7 @@ export function DashboardOverview() {
               placeholder="Ex.: Cantinho da Esquina"
             />
             <Input
-              label="Slug público (URL)"
+              label="Final do link"
               name="slug"
               required
               value={slug}
@@ -218,13 +222,13 @@ export function DashboardOverview() {
             />
             <p className="text-xs text-slate-500 dark:text-slate-500">
               Seu link:{' '}
-              <span className="text-slate-700 dark:text-slate-400">/m/{slug || 'seu-slug'}</span>
+              <span className="text-slate-700 dark:text-slate-400">/m/{slug || 'nome-do-restaurante'}</span>
             </p>
             {createMut.isError ? (
               <p className="text-sm text-red-600 dark:text-red-300">
                 {(createMut.error as Error).message.includes('duplicate') ||
                 (createMut.error as Error).message.includes('unique')
-                  ? 'Este slug já está em uso. Escolha outro.'
+                  ? 'Este link já está em uso. Escolha outro.'
                   : (createMut.error as Error).message}
               </p>
             ) : null}
@@ -264,6 +268,7 @@ export function DashboardOverview() {
 
   return (
     <div className="mx-auto max-w-4xl">
+      <PlanNotice restaurant={restaurant} />
       <section className="tile-wall rounded-2xl p-6 text-white sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <h1 className="min-w-0 text-4xl font-extrabold leading-none tracking-tight text-balance sm:text-5xl">
@@ -273,7 +278,7 @@ export function DashboardOverview() {
             to="/app/plans"
             className="rounded-lg bg-brand-900/80 px-3 py-1.5 text-sm font-semibold hover:bg-brand-900"
           >
-            Plano {PLAN_MARKETING[restaurant.plan].name}
+            Plano {PLAN_MARKETING[effectivePlan(restaurant)].name}
           </Link>
         </div>
         <p className="mt-8 text-sm text-brand-50">Link do seu cardápio</p>
@@ -296,7 +301,7 @@ export function DashboardOverview() {
           to="/app/settings"
           className="mt-3 inline-block text-sm underline decoration-white/50 underline-offset-4 hover:decoration-white"
         >
-          Editar nome e link do restaurante
+          Editar link, contato e horário
         </Link>
       </section>
 
@@ -321,7 +326,7 @@ export function DashboardOverview() {
       <Card className="mt-6">
         <h2 className="text-xl font-bold text-slate-900 dark:text-white">Para imprimir</h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Gere um PDF em formato lista (apenas itens disponíveis) ou uma imagem do QR com o link
+          Gere um PDF em formato lista (itens disponíveis do cardápio ativo) ou uma imagem do QR com o link
           público do cardápio.
         </p>
         <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300">
@@ -360,7 +365,7 @@ export function DashboardOverview() {
         </div>
         {!limits.allowQrCode ? (
           <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
-            QR Code disponível apenas nos planos Pro e Enterprise.
+            QR Code disponível a partir do plano Pro.
           </p>
         ) : null}
         {menuExportQuery.isError ? (

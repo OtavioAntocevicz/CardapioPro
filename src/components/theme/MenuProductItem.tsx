@@ -11,7 +11,7 @@ import {
   themeEntryAnimationDelay,
   type MenuTone,
 } from '@/utils/menuTheme'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 type MenuProductItemProps = {
   product: Pick<Product, 'name' | 'description' | 'price' | 'image_url' | 'highlight_badge'>
@@ -19,13 +19,15 @@ type MenuProductItemProps = {
   theme: RestaurantTheme
   tone: MenuTone
   index?: number
+  /** Botão de pedido, quando o restaurante recebe pedidos. */
+  action?: ReactNode
 }
 
 /**
  * Item do cardápio público. Sem foto, o prato vira linha tipográfica
  * (nome, pontilhado, preço) em vez de ganhar um quadro vazio.
  */
-export function MenuProductItem({ product, view, theme, tone, index = 0 }: MenuProductItemProps) {
+export function MenuProductItem({ product, view, theme, tone, index = 0, action }: MenuProductItemProps) {
   const compact = theme.density === 'compact' || theme.product_layout === 'compact'
   const corners = themeCornerClasses(theme.corner_radius)
   const asBlock = view === 'blocks'
@@ -108,6 +110,7 @@ export function MenuProductItem({ product, view, theme, tone, index = 0 }: MenuP
             {product.description}
           </p>
         ) : null}
+        {action ? <div className="mt-2 flex justify-end">{action}</div> : null}
       </div>
     </article>
   )

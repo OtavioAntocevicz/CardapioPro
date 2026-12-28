@@ -28,8 +28,8 @@ export function PlansPublicPage() {
         <div className="mx-auto max-w-5xl px-4 pt-8">
           <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl">Planos</h1>
           <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-brand-50">
-            O Free já publica um cardápio completo. O Pro acrescenta QR Code, visual próprio e mais espaço
-            para pratos.
+            O Free publica um cardápio completo, com até 30 pratos. O Pro recebe pedidos pelo WhatsApp e
+            acrescenta QR Code, visual próprio e espaço para 300 pratos.
           </p>
         </div>
       </div>

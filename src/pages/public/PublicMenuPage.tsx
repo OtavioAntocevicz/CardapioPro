@@ -1,3 +1,11 @@
+import { OrderSheet } from '@/components/menu/OrderSheet'
+import { QuantityControl } from '@/components/menu/QuantityControl'
+import { RestaurantInfo } from '@/components/menu/RestaurantInfo'
+import { useCart } from '@/hooks/useCart'
+import { useNow } from '@/hooks/useNow'
+import { formatPrice } from '@/utils/format'
+import { clock, openStatus, parseOpeningHours } from '@/utils/openingHours'
+import { orderTotal } from '@/utils/order'
 import { MenuProductItem } from '@/components/theme/MenuProductItem'
 import { PublicSocialFloat } from '@/components/theme/PublicSocialFloat'
 import { ThemedMenuHeader } from '@/components/theme/ThemedMenuHeader'
@@ -18,7 +26,7 @@ import {
 } from '@/utils/menuTheme'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, LayoutGrid, List, Search, UtensilsCrossed, X } from 'lucide-react'
-import { useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 type MenuViewMode = 'blocks' | 'list'
@@ -37,6 +45,8 @@ export function PublicMenuPage() {
   /** Visitante sobrescreve blocos/lista; remontar a página (/mSlug) volta ao padrão do tema. */
   const [visitorViewPreference, setVisitorViewPreference] = useState<MenuViewMode | null>(null)
   const colorMode = useThemeStore((s) => s.theme)
+  const [orderOpen, setOrderOpen] = useState(false)
+  const now = useNow()
   const listTopRef = useRef<HTMLDivElement>(null)
 
   const restaurantQuery = useQuery({
@@ -82,6 +92,19 @@ export function PublicMenuPage() {
       },
     ].filter((s) => s.items.length > 0)
   }, [categoriesQuery.data, productsQuery.data])
+
+  const availableProducts = useMemo(() => sections.flatMap((s) => s.items), [sections])
+  const cart = useCart(slug ?? '', availableProducts)
+
+  const restaurantName = restaurantQuery.data?.name
+  useEffect(() => {
+    if (!restaurantName) return
+    const previous = document.title
+    document.title = `${restaurantName} | Cardápio`
+    return () => {
+      document.title = previous
+    }
+  }, [restaurantName])
 
   const visibleSections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
@@ -152,6 +175,9 @@ export function PublicMenuPage() {
   const isLoading = menusQuery.isLoading || productsQuery.isLoading || categoriesQuery.isLoading
   const isError = menusQuery.isError || productsQuery.isError || categoriesQuery.isError
   const search = searchQuery.trim()
+  const hours = parseOpeningHours(restaurant.opening_hours)
+  const status = hours ? openStatus(hours, now, restaurant.time_zone) : null
+  const itemCount = cart.lines.reduce((sum, l) => sum + l.quantity, 0)
 
   function selectCategory(id: string) {
     setActiveCategory(id)
@@ -162,7 +188,7 @@ export function PublicMenuPage() {
 
   return (
     <div
-      className="min-h-screen pb-14"
+      className={`min-h-screen ${itemCount > 0 ? 'pb-28' : 'pb-14'}`}
       style={{ backgroundColor: tone.background, color: tone.text, fontFamily: tone.bodyFont }}
     >
       {isPreview ? (
@@ -194,6 +220,14 @@ export function PublicMenuPage() {
           </div>
         )}
       </header>
+
+      <RestaurantInfo
+        restaurant={restaurant}
+        hours={hours}
+        status={status}
+        today={clock(now, restaurant.time_zone).weekday}
+        tone={tone}
+      />
 
       <div className="mx-auto max-w-2xl px-4 pt-4">
         <div className="flex gap-2">
@@ -301,6 +335,16 @@ export function PublicMenuPage() {
                         theme={menuTheme}
                         tone={tone}
                         index={index}
+                        action={
+                          restaurant.orders_enabled ? (
+                            <QuantityControl
+                              name={p.name}
+                              quantity={cart.quantityOf(p.id)}
+                              tone={tone}
+                              onChange={(q) => cart.setQuantity(p.id, q)}
+                            />
+                          ) : null
+                        }
                       />
                     </li>
                   ))}
@@ -321,6 +365,32 @@ export function PublicMenuPage() {
       <footer className="mx-auto mt-14 max-w-2xl px-4 text-center text-sm opacity-70">
         Feito com CardápioPro
       </footer>
+
+      {restaurant.orders_enabled && itemCount > 0 ? (
+        <div className="fixed inset-x-0 bottom-0 z-20 p-3">
+          <button
+            type="button"
+            className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between gap-4 rounded-xl px-5 text-base font-bold shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+            style={{ backgroundColor: tone.accent, color: tone.accentFg }}
+            onClick={() => setOrderOpen(true)}
+          >
+            <span>
+              Ver pedido ({itemCount} {itemCount === 1 ? 'item' : 'itens'})
+            </span>
+            <span className="tabular-nums">{formatPrice(orderTotal(cart.lines))}</span>
+          </button>
+        </div>
+      ) : null}
+      {orderOpen ? (
+        <OrderSheet
+          restaurant={restaurant}
+          lines={cart.lines}
+          status={status}
+          onQuantity={cart.setQuantity}
+          onClear={cart.clear}
+          onClose={() => setOrderOpen(false)}
+        />
+      ) : null}
     </div>
   )
 }

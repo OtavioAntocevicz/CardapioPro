@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/Button'
+import { logError } from '@/services/errorLog'
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
 type Props = { children: ReactNode }
@@ -16,6 +17,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    logError(error)
     console.error('[CardápioPro ErrorBoundary]', error.message, info.componentStack)
   }
 

@@ -1,7 +1,6 @@
 import type { Product, ProductInsert, ProductUpdate } from '@/types/database'
+import { removeImages, uploadImage } from './storage'
 import { getSupabase, getSupabasePublic } from './supabase'
-
-const BUCKET = 'product-images'
 
 export async function fetchProducts(
   restaurantId: string,
@@ -13,7 +12,8 @@ export async function fetchProducts(
     .from('products')
     .select('*')
     .eq('restaurant_id', restaurantId)
-    .order('created_at', { ascending: true })
+    .order('position')
+    .order('created_at')
 
   if (menuId) query = query.eq('menu_id', menuId)
 
@@ -23,22 +23,8 @@ export async function fetchProducts(
   return (data ?? []) as Product[]
 }
 
-export async function uploadProductImage(
-  restaurantId: string,
-  file: File,
-): Promise<string> {
-  const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
-  const safeExt = ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext) ? ext : 'jpg'
-  const path = `${restaurantId}/${crypto.randomUUID()}.${safeExt}`
-
-  const { error: upError } = await getSupabase().storage
-    .from(BUCKET)
-    .upload(path, file, { cacheControl: '3600', upsert: false })
-
-  if (upError) throw upError
-
-  const { data } = getSupabase().storage.from(BUCKET).getPublicUrl(path)
-  return data.publicUrl
+export function uploadProductImage(restaurantId: string, file: File): Promise<string> {
+  return uploadImage(restaurantId, file, { maxSize: 1200 })
 }
 
 export async function createProduct(row: ProductInsert): Promise<Product> {
@@ -73,7 +59,16 @@ export async function updateProduct(
   return data as Product
 }
 
-export async function deleteProduct(id: string): Promise<void> {
-  const { error } = await getSupabase().from('products').delete().eq('id', id)
+export async function reorderProducts(restaurantId: string, ids: string[]): Promise<void> {
+  const { error } = await getSupabase().rpc('reorder_products', {
+    p_restaurant_id: restaurantId,
+    p_ids: ids,
+  })
   if (error) throw error
+}
+
+export async function deleteProduct(product: Pick<Product, 'id' | 'image_url'>): Promise<void> {
+  const { error } = await getSupabase().from('products').delete().eq('id', product.id)
+  if (error) throw error
+  await removeImages([product.image_url])
 }

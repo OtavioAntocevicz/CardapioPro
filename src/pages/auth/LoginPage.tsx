@@ -28,13 +28,19 @@ export function LoginPage() {
     const { error: err } = await getSupabase().auth.signInWithPassword({ email, password })
     setLoading(false)
     if (err) {
-      setError(err.message === 'Invalid login credentials' ? 'Email ou senha inválidos.' : err.message)
+      setError(
+        err.code === 'invalid_credentials'
+          ? 'Email ou senha inválidos.'
+          : err.code === 'email_not_confirmed'
+            ? 'Confirme seu email pelo link que enviamos antes de entrar.'
+            : err.message,
+      )
       return
     }
   }
 
   return (
-    <AuthLayout title="Entrar" subtitle="Acesse o painel do seu restaurante.">
+    <AuthLayout title="Entrar" subtitle="Acesse o seu painel.">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <Input
             type="email"

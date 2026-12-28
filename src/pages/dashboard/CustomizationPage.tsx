@@ -30,6 +30,7 @@ import {
   parseRestaurantTheme,
   pickContrastTextColor,
 } from '@/utils/menuTheme'
+import { errorMessage } from '@/utils/errors'
 import {
   sanitizeSocialUrlForSave,
   validateSocialUrl,
@@ -170,6 +171,7 @@ function CustomizationForm({
   const [theme, setTheme] = useState<RestaurantTheme>(initial)
   const [textManual, setTextManual] = useState(Boolean(initial.text_color))
   const [logoUploading, setLogoUploading] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
   const [bannerUploading, setBannerUploading] = useState(false)
   const [activeTab, setActiveTab] = useState<StudioTab>('temas')
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false)
@@ -193,9 +195,12 @@ function CustomizationForm({
   async function handleLogoFile(file: File | null) {
     if (!file) return
     setLogoUploading(true)
+    setUploadError(null)
     try {
       const url = await uploadRestaurantLogo(restaurantId, file)
       setTheme((t) => ({ ...t, logo_url: url, header_display: 'logo' }))
+    } catch (err) {
+      setUploadError(errorMessage(err, 'Não foi possível enviar a imagem.'))
     } finally {
       setLogoUploading(false)
     }
@@ -204,9 +209,12 @@ function CustomizationForm({
   async function handleBannerFile(file: File | null) {
     if (!file) return
     setBannerUploading(true)
+    setUploadError(null)
     try {
       const url = await uploadRestaurantBanner(restaurantId, file)
       setTheme((t) => ({ ...t, header_banner_url: url }))
+    } catch (err) {
+      setUploadError(errorMessage(err, 'Não foi possível enviar a imagem.'))
     } finally {
       setBannerUploading(false)
     }
@@ -827,6 +835,11 @@ function CustomizationForm({
 
         {/* Rodapé fixo — salvar */}
         <footer className="shrink-0 border-t border-slate-200 bg-white/95 px-4 py-3 pb-20 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95 md:px-6 lg:pb-3">
+          {uploadError ? (
+            <p className="text-sm text-red-700 dark:text-red-300" role="alert">
+              {uploadError}
+            </p>
+          ) : null}
           {saveMut.isError ? (
             <p className="mb-2 text-sm text-red-600 dark:text-red-300">
               {(saveMut.error as Error).message}
@@ -1065,7 +1078,7 @@ export function CustomizationPage() {
   }
 
   const initial = parseRestaurantTheme(restaurant.theme)
-  const limits = getPlanLimits(restaurant.plan)
+  const limits = getPlanLimits(restaurant)
 
   if (!limits.allowCustomization) {
     return (

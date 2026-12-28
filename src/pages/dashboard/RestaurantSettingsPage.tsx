@@ -1,3 +1,4 @@
+import { RestaurantContactForm } from '@/components/dashboard/RestaurantContactForm'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
@@ -5,7 +6,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { Spinner } from '@/components/ui/Spinner'
 import { fetchMyRestaurant, updateMyRestaurant } from '@/services/restaurants'
 import type { Restaurant } from '@/types/database'
-import { isValidSlug, slugify } from '@/utils/slug'
+import { isValidSlug } from '@/utils/slug'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { TriangleAlert } from 'lucide-react'
 import type { FormEvent } from 'react'
@@ -17,7 +18,6 @@ function RestaurantSettingsForm({ restaurant }: { restaurant: Restaurant }) {
   const qc = useQueryClient()
   const [name, setName] = useState(restaurant.name)
   const [slug, setSlug] = useState(restaurant.slug)
-  const [slugTouched, setSlugTouched] = useState(false)
 
   const updateMut = useMutation({
     mutationFn: updateMyRestaurant,
@@ -29,11 +29,6 @@ function RestaurantSettingsForm({ restaurant }: { restaurant: Restaurant }) {
       }
     },
   })
-
-  function handleNameChange(value: string) {
-    setName(value)
-    if (!slugTouched) setSlug(slugify(value))
-  }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -47,7 +42,7 @@ function RestaurantSettingsForm({ restaurant }: { restaurant: Restaurant }) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title="Restaurante" description="Nome e endereço público do cardápio." />
+      <PageHeader title="Restaurante" description="Nome, link, contato e horário." />
 
       <Card className="mt-6">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -56,18 +51,15 @@ function RestaurantSettingsForm({ restaurant }: { restaurant: Restaurant }) {
             name="name"
             required
             value={name}
-            onChange={(e) => handleNameChange(e.target.value)}
+            onChange={(e) => setName(e.target.value)}
             placeholder="Ex.: Cantinho da Esquina"
           />
           <Input
-            label="Slug público (URL)"
+            label="Final do link"
             name="slug"
             required
             value={slug}
-            onChange={(e) => {
-              setSlugTouched(true)
-              setSlug(e.target.value.toLowerCase())
-            }}
+            onChange={(e) => setSlug(e.target.value.toLowerCase())}
             placeholder="ex-cantinho"
           />
           <p className="-mt-2 text-xs text-slate-500 dark:text-slate-500">
@@ -87,7 +79,7 @@ function RestaurantSettingsForm({ restaurant }: { restaurant: Restaurant }) {
             <p className="text-sm text-red-600 dark:text-red-300">
               {(updateMut.error as Error).message.includes('duplicate') ||
               (updateMut.error as Error).message.includes('unique')
-                ? 'Este slug já está em uso. Escolha outro.'
+                ? 'Este link já está em uso. Escolha outro.'
                 : (updateMut.error as Error).message}
             </p>
           ) : null}
@@ -101,6 +93,8 @@ function RestaurantSettingsForm({ restaurant }: { restaurant: Restaurant }) {
           </div>
         </form>
       </Card>
+
+      <RestaurantContactForm restaurant={restaurant} />
 
       <section className="mt-8 text-sm text-slate-600 dark:text-slate-400" aria-labelledby="delete-account">
         <h2 id="delete-account" className="text-base font-semibold text-slate-900 dark:text-white">

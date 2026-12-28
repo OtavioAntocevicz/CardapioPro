@@ -22,6 +22,16 @@ const FEATURES: { name: string; text: string; plan: 'Grátis' | 'Pro' }[] = [
     plan: 'Grátis',
   },
   {
+    name: 'Endereço e horário',
+    text: 'O cliente vê se você está aberto agora e abre o mapa com um toque.',
+    plan: 'Grátis',
+  },
+  {
+    name: 'Pedido pelo WhatsApp',
+    text: 'O cliente escolhe os pratos e o pedido chega escrito na sua conversa.',
+    plan: 'Pro',
+  },
+  {
     name: 'QR Code das mesas',
     text: 'Baixe a imagem pronta, já apontando para o seu link.',
     plan: 'Pro',

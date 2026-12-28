@@ -11,7 +11,8 @@ export async function fetchCategories(
     .from('categories')
     .select('*')
     .eq('restaurant_id', restaurantId)
-    .order('created_at', { ascending: true })
+    .order('position')
+    .order('created_at')
 
   if (menuId) query = query.eq('menu_id', menuId)
 
@@ -46,6 +47,14 @@ export async function updateCategory(id: string, name: string): Promise<Category
 
   if (error) throw error
   return data as Category
+}
+
+export async function reorderCategories(restaurantId: string, ids: string[]): Promise<void> {
+  const { error } = await getSupabase().rpc('reorder_categories', {
+    p_restaurant_id: restaurantId,
+    p_ids: ids,
+  })
+  if (error) throw error
 }
 
 export async function deleteCategory(id: string): Promise<void> {

@@ -53,6 +53,9 @@
   h3 {
     font-family: var(--font-display);
   }
+  .dark {
+    color-scheme: dark;
+  }
   .dark body {
     @apply bg-slate-950 text-slate-100;
   }

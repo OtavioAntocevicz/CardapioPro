@@ -6,7 +6,7 @@ Análise de dezembro de 2026. Os problemas de banco foram reproduzidos rodando o
 
 A base é boa: React 19, TypeScript, Supabase com RLS, carregamento por rota, CI, lint, testes e build passando.
 
-**Situação em 27/12/2026:** as P0 estão em produção. Falta a revisão jurídica dos textos legais. A P1 foi reavaliada e reordenada.
+**Situação em 27/12/2026:** as P0 estão em produção. As etapas A e B da P1 foram feitas em 28/12/2026, sem os itens que geram custo. Falta a revisão jurídica dos textos legais.
 
 ## Como o projeto está montado
 
@@ -41,32 +41,31 @@ O site e a migração estão em produção desde 27/12/2026. As próximas migra�
 
 Revisão jurídica dos Termos e da Política de privacidade. O envio de email (SMTP pelo Gmail) e o Site URL foram configurados e testados em 27/12/2026.
 
-## P1 reavaliada
+## P1: etapas A e B feitas
 
-O critério mudou de "o que falta no produto" para "o que impede o primeiro restaurante de pagar e continuar usando". Tamanho: P (pequeno), M (médio), G (grande).
+| Item | Como ficou |
+| --- | --- |
+| Prévia do link | WhatsApp, Facebook, Telegram e outros mostram nome e foto (banner, prato ou logo, nessa ordem) |
+| Endereço, horário e telefone | Em Restaurante. O cardápio mostra se está aberto agora, com fuso e fechamento após a meia-noite |
+| Ordenar categorias e pratos | Setas de subir e descer |
+| Fotos | Reduzidas no navegador antes do envio. Limite de 5 MB no banco. Foto trocada ou de prato excluído é apagada |
+| Erros e dependências | Registro próprio em `/admin/erros`, sem identificar o visitante. Pacotes de produção sem alertas e CI no Node 24 |
+| Pedido pelo WhatsApp | Recurso do Pro. O pedido chega escrito na conversa e fica bloqueado fora do horário |
+| Preço e limites | Pro a R$ 39,90 por mês. Free com 30 pratos e 10 categorias, Pro com 300 pratos e 30 categorias por cardápio |
+| Vencimento | Vale até a data mais 3 dias. Depois volta aos limites do Free sem apagar nada nem sair do ar |
+| Administração | Área `/admin` separada. Conta de administrador não tem restaurante nem entra no painel do cliente |
 
-### Etapa A: antes de convidar restaurantes para testar
+O preço é uma aposta inicial: com os custos fixos abaixo (cerca de US$ 45 por mês), é preciso ter alguns clientes pagando para empatar. Revise depois do teste com restaurantes reais.
 
-| Item | Tam. | Mudança | Por quê |
-| --- | --- | --- | --- |
-| Domínio e email próprios, com confirmação de cadastro ligada | P | **Novo** | Os emails saem de um Gmail pessoal, com limite diário. Hoje a confirmação está desligada, e dá para criar conta com o email de outra pessoa |
-| Prévia do link com nome e foto do restaurante | M | **Subiu** | O link circula no WhatsApp, e hoje todos aparecem como "CardápioPro" |
-| Endereço, horário e telefone | M | Mantido | O cliente procura isso no cardápio, e o telefone é pré-requisito do pedido por WhatsApp |
-| Ordenar categorias e pratos | M | **Subiu** | Quem cadastra 20 itens esbarra nisso no primeiro dia |
-| Compressão e limite das fotos | P | **Subiu** | Foto original deixa o cardápio lento e consome o armazenamento gratuito |
-| Monitoramento de erros e dependências | P | **Subiu** | Sem isso, os problemas do teste passam despercebidos. Inclui atualizar os 5 pacotes de produção com alerta e o Node do CI |
+### Adiado por gerar custo
 
-### Etapa B: antes de cobrar o primeiro cliente
+| Item | Quando fica necessário |
+| --- | --- |
+| Domínio e email próprios | Antes de divulgar. Os emails saem de um Gmail pessoal, com limite diário |
+| Supabase Pro (a partir de US$ 25 por mês) | O gratuito [pausa por inatividade](https://supabase.com/pricing) e não inclui backup diário |
+| Vercel Pro (US$ 20 por pessoa) | Antes de cobrar o primeiro cliente: o Hobby é [só para uso não comercial](https://vercel.com/docs/plans/hobby) |
 
-| Item | Tam. | Mudança | Por quê |
-| --- | --- | --- | --- |
-| Pedido pelo WhatsApp | G | Mantido | É o melhor argumento para o Pro. Vem depois do telefone e do horário |
-| Preço do Pro e limites novos | P | **Decisão sua** | Sugestão para testar: Free com 30 pratos no total, Pro sem limite prático. Contar por categoria confunde, e 50 pratos no Pro é pouco |
-| Vencimento do plano | P | **Novo, separado da cobrança** | `current_period_end` não é verificado: plano vencido continua ativo |
-| Supabase Pro | P | **Novo** | O gratuito [pausa por inatividade](https://supabase.com/pricing), e este projeto já foi pausado 4 vezes em 2026. O Pro inclui backup diário |
-| Vercel Pro | P | Mantido | O Hobby é [só para uso não comercial](https://vercel.com/docs/plans/hobby) |
-
-Custo fixo da etapa B: cerca de US$ 45 por mês (Supabase a partir de US$ 25 e Vercel US$ 20 por pessoa), sem impostos, domínio e email. O preço do Pro precisa partir daí.
+A confirmação de email no cadastro não tem custo. O site já está pronto para ela: basta ligar **Confirm email** no Supabase.
 
 ### Etapa C: quando a cobrança manual começar a pesar
 
@@ -77,10 +76,8 @@ Custo fixo da etapa B: cerca de US$ 45 por mês (Supabase a partir de US$ 25 e V
 
 ## P2: melhorias
 
-- Trocar o nome do restaurante também troca o link e quebra QR Codes impressos. Há um aviso, mas o link não deveria mudar sozinho.
-- PDF mistura todos os cardápios, inclusive os inativos, e pode cortar um prato ao meio na virada da página.
+- PDF pode cortar um prato ao meio na virada da página.
 - "Definir como ativo" faz várias gravações separadas. Se uma falhar, o restaurante pode ficar sem cardápio ativo.
-- Logo e banner reaproveitam o mesmo endereço, então a troca pode demorar até 1 hora para aparecer.
 - Variações e adicionais (tamanho, borda, ponto da carne) e etiquetas de alérgenos, vegano e sem glúten.
 - Estatísticas: visitas ao cardápio e pratos mais vistos.
 - Dividir `CustomizationPage.tsx` (1.100 linhas).
@@ -96,10 +93,10 @@ Custo fixo da etapa B: cerca de US$ 45 por mês (Supabase a partir de US$ 25 e V
 
 ## Ordem sugerida
 
-1. Fechar as pendências da P0 (acima).
-2. Etapa A e teste com 2 ou 3 restaurantes reais no Free.
-3. Etapa B, usando o que o teste mostrar para fechar preço e limites.
-4. Primeiros clientes pagando por Pix.
+1. Revisão jurídica dos textos.
+2. Teste com 2 ou 3 restaurantes reais no Free.
+3. Ajustar preço e limites com o que o teste mostrar.
+4. Contratar os itens adiados e atender os primeiros clientes por Pix.
 5. Etapa C.
 
 ---

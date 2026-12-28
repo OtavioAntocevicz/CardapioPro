@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/Input'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Spinner } from '@/components/ui/Spinner'
-import { getPlanLimits } from '@/config/planLimits'
+import { getPlanLimits, limitMessage } from '@/config/planLimits'
 import { createMenu, deleteMenu, fetchMenus, updateMenu } from '@/services/menus'
 import { fetchMyRestaurant } from '@/services/restaurants'
 import { setSelectedMenuId } from '@/utils/menuSelection'
@@ -15,18 +15,11 @@ import { LayoutGrid, Plus, Star, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
-function getLimitErrorMessage(message: string): string {
-  if (message.includes('plan_limit_exceeded:max_menus')) {
-    return 'Você atingiu o limite de cardápios do seu plano. Acesse "Ver planos" para fazer upgrade.'
-  }
-  return message
-}
-
 export function MenusPage() {
   const qc = useQueryClient()
   const restaurantQuery = useQuery({ queryKey: ['my-restaurant'], queryFn: fetchMyRestaurant })
   const restaurant = restaurantQuery.data
-  const menuLimit = getPlanLimits(restaurant?.plan).maxMenus
+  const menuLimit = getPlanLimits(restaurant).maxMenus
 
   const listQuery = useQuery({
     queryKey: ['menus', restaurant?.id],
@@ -70,7 +63,7 @@ export function MenusPage() {
       { name: trimmed, slug: slugify(trimmed) || crypto.randomUUID().slice(0, 8) },
       {
         onSuccess: () => setName(''),
-        onError: (err) => setError(getLimitErrorMessage((err as Error).message)),
+        onError: (err) => setError(limitMessage((err as Error).message)),
       },
     )
   }
@@ -210,11 +203,11 @@ export function MenusPage() {
                         `Excluir o cardápio "${menu.name}"? As categorias e produtos dele também serão removidos.`,
                       )
                     ) {
-                      deleteMut.mutate(menu.id)
+                      deleteMut.mutate(menu)
                     }
                   }}
                   disabled={menus.length <= 1 || menu.is_active}
-                  loading={deleteMut.isPending && deleteMut.variables === menu.id}
+                  loading={deleteMut.isPending && deleteMut.variables.id === menu.id}
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden />
                 </Button>

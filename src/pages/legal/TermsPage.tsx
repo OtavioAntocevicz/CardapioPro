@@ -30,7 +30,8 @@ export function TermsPage() {
         <p>Podemos tirar do ar conteúdo que descumpra estes termos ou a lei.</p>
         <p>
           O pedido, o pagamento e o atendimento acontecem entre o restaurante e o cliente. O CardápioPro
-          não participa da venda.
+          não participa da venda. No pedido pelo WhatsApp, o site só escreve a mensagem: ela vai do cliente
+          direto para o número que você cadastrou, e o pedido só vale quando você confirma.
         </p>
       </LegalSection>
       <LegalSection title="Planos e limites">
@@ -39,9 +40,24 @@ export function TermsPage() {
           <Link to="/planos" className="underline underline-offset-4">
             Planos
           </Link>
-          . O plano Free não tem custo. Antes de qualquer contratação paga, mostramos o preço, a forma de
-          pagamento e as regras de renovação e cancelamento.
+          . O plano Free não tem custo.
         </p>
+        <p>Nos planos pagos:</p>
+        <ul>
+          <li>O preço é mensal e aparece na página Planos. O pagamento é por Pix, combinado pelo Suporte.</li>
+          <li>O plano vale até a data de vencimento mostrada no painel. Não há renovação nem cobrança automática.</li>
+          <li>Você pode parar quando quiser. O plano continua até o fim do período pago.</li>
+          <li>
+            Na primeira contratação, você pode desistir em até 7 dias depois do pagamento e receber o valor
+            de volta.
+          </li>
+          <li>
+            Sem renovação, há 3 dias de tolerância. Depois disso, a conta volta aos limites do Free: o
+            cardápio e os pratos continuam no ar, mas o visual próprio, o pedido pelo WhatsApp e o QR Code no
+            painel ficam desligados até a renovação.
+          </li>
+          <li>Mudança de preço é avisada por email antes de valer para a próxima renovação.</li>
+        </ul>
       </LegalSection>
       <LegalSection title="Funcionamento do serviço">
         <p>

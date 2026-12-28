@@ -13,19 +13,30 @@ export function PrivacyPage() {
         <ul>
           <li>Email e senha, para entrar no painel. A senha é guardada de forma cifrada e não temos como lê-la.</li>
           <li>Nome do restaurante, cardápios, categorias, pratos, preços, fotos e links de redes sociais que você cadastrar.</li>
+          <li>Endereço, telefone, WhatsApp e horário do restaurante, se você preencher.</li>
           <li>WhatsApp e mensagem, quando você abre um chamado no Suporte ou pede um plano.</li>
           <li>Plano contratado e o histórico de mudanças de plano.</li>
         </ul>
         <p>
-          São públicos o nome, o visual e os links do restaurante, e as categorias e os pratos disponíveis do
+          São públicos o nome, o visual, os links, o endereço, os telefones e o horário do restaurante, e as categorias e os pratos disponíveis do
           cardápio ativo. Toda foto enviada pode ser vista por quem tiver o endereço dela, mesmo que o prato
           esteja indisponível.
         </p>
       </LegalSection>
       <LegalSection title="Dados de quem visita um cardápio">
         <p>
-          Não pedimos nome, email nem telefone. Como em qualquer site, os servidores registram dados
+          Para ver o cardápio, não pedimos nome, email nem telefone. Como em qualquer site, os servidores registram dados
           técnicos do acesso, como endereço IP, data e tipo de navegador, para segurança e funcionamento.
+        </p>
+        <p>
+          Se você montar um pedido, o nome, o endereço e as observações que digitar servem só para escrever a
+          mensagem no seu aparelho. O CardápioPro não recebe nem guarda esses dados: eles seguem pelo WhatsApp
+          para o restaurante, que responde pelo uso que fizer deles.
+        </p>
+        <p>
+          Quando uma página falha, registramos o erro, a página e o tipo de navegador para corrigir o
+          problema, sem identificar quem estava usando. Registros sem repetição há mais de 30 dias
+          são apagados em limpezas automáticas.
         </p>
       </LegalSection>
       <LegalSection title="Para que usamos e com que base">
@@ -42,6 +53,7 @@ export function PrivacyPage() {
         <ul>
           <li>Supabase: login, banco de dados e fotos.</li>
           <li>Vercel: hospedagem do site.</li>
+          <li>WhatsApp (Meta): só quando você toca em um link de conversa ou envia um pedido.</li>
           <li>Google (Gmail): envio de emails da conta, como o de recuperação de senha.</li>
         </ul>
         <p>
@@ -54,15 +66,16 @@ export function PrivacyPage() {
       <LegalSection title="O que fica no seu aparelho">
         <p>
           O navegador guarda a sessão de quem entrou no painel, a escolha entre tema claro e escuro, o
-          último cardápio aberto e uma cópia do aplicativo para abrir mais rápido. Você pode apagar tudo
+          último cardápio aberto, os pratos do pedido em andamento (até fechar a aba) e uma cópia do aplicativo para abrir mais rápido. Você pode apagar tudo
           limpando os dados do site.
         </p>
       </LegalSection>
       <LegalSection title="Por quanto tempo guardamos">
         <p>
           Enquanto a conta existir. Depois do pedido de exclusão, apagamos a conta e o conteúdo, exceto o
-          que a lei mandar guardar. Fotos trocadas ou de pratos excluídos podem continuar guardadas até a
-          exclusão da conta, mas você pode pedir que sejam apagadas antes. Cópias de segurança podem levar mais algum tempo para expirar.
+          que a lei mandar guardar. Fotos trocadas ou
+          de pratos excluídos são apagadas na hora. As trocadas antes de 28 de dezembro de 2026 podem
+          continuar guardadas até a exclusão da conta, mas você pode pedir que sejam apagadas antes. Cópias de segurança podem levar mais algum tempo para expirar.
         </p>
       </LegalSection>
       <LegalSection title="Seus direitos">
