@@ -6,7 +6,7 @@ Análise de dezembro de 2026. Os problemas de banco foram reproduzidos rodando o
 
 A base é boa: React 19, TypeScript, Supabase com RLS, carregamento por rota, CI, lint, testes e build passando.
 
-**Situação em 27/12/2026:** as P0 estão em produção. Falta configurar o envio de email (veja "O que falta"). A P1 foi reavaliada e reordenada.
+**Situação em 27/12/2026:** as P0 estão em produção. Falta a revisão jurídica dos textos legais. A P1 foi reavaliada e reordenada.
 
 ## Como o projeto está montado
 
@@ -39,9 +39,7 @@ O site e a migração estão em produção desde 27/12/2026. As próximas migra�
 
 ### O que falta
 
-1. Configurar um SMTP próprio no Supabase. Em 27/12/2026 os emails ainda saíam pelo remetente padrão, que [só envia para membros da equipe](https://supabase.com/docs/guides/auth/auth-smtp).
-2. Trocar o Site URL do Supabase, que está em `http://localhost:3000`, pelo endereço do site.
-3. Pedir uma revisão jurídica dos Termos e da Política de privacidade.
+Revisão jurídica dos Termos e da Política de privacidade. O envio de email (SMTP pelo Gmail) e o Site URL foram configurados e testados em 27/12/2026.
 
 ## P1 reavaliada
 
@@ -51,7 +49,7 @@ O critério mudou de "o que falta no produto" para "o que impede o primeiro rest
 
 | Item | Tam. | Mudança | Por quê |
 | --- | --- | --- | --- |
-| Domínio e email próprios, com confirmação de cadastro ligada | P | **Novo** | A recuperação de senha depende disso. Hoje a confirmação está desligada, e dá para criar conta com o email de outra pessoa |
+| Domínio e email próprios, com confirmação de cadastro ligada | P | **Novo** | Os emails saem de um Gmail pessoal, com limite diário. Hoje a confirmação está desligada, e dá para criar conta com o email de outra pessoa |
 | Prévia do link com nome e foto do restaurante | M | **Subiu** | O link circula no WhatsApp, e hoje todos aparecem como "CardápioPro" |
 | Endereço, horário e telefone | M | Mantido | O cliente procura isso no cardápio, e o telefone é pré-requisito do pedido por WhatsApp |
 | Ordenar categorias e pratos | M | **Subiu** | Quem cadastra 20 itens esbarra nisso no primeiro dia |
