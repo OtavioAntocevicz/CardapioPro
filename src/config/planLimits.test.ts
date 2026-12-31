@@ -28,7 +28,7 @@ describe('effectivePlan', () => {
 
   it('sem restaurante vale o Free', () => {
     expect(effectivePlan(null)).toBe('free')
-    expect(getPlanLimits(undefined)).toMatchObject({ maxProducts: 30, allowOrders: false })
+    expect(getPlanLimits(undefined)).toMatchObject({ maxProducts: 5, allowOrders: false })
   })
 })
 

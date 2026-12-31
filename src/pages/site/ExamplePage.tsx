@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom'
 
 const sections = demoSections(DEMO_DISHES)
 
-/** Cardápio de exemplo em tela cheia. O pedido mostra a mensagem, mas não abre o WhatsApp. */
+/** Cardápio de exemplo em tela cheia. */
 export function ExamplePage() {
   return (
     <div className="flex h-dvh flex-col">

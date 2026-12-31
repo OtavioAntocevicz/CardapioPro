@@ -1,3 +1,4 @@
+import { ORDERS_AVAILABLE } from '@/config/planLimits'
 import acai from '@/assets/dishes/acai.webp'
 import batata from '@/assets/dishes/batata.webp'
 import brigadeiro from '@/assets/dishes/brigadeiro.webp'
@@ -22,7 +23,7 @@ export const DEMO_RESTAURANT: MenuRestaurant = {
   whatsapp: '11999999999',
   phone: '1133334444',
   time_zone: 'America/Sao_Paulo',
-  orders_enabled: true,
+  orders_enabled: ORDERS_AVAILABLE,
   delivery_enabled: true,
 }
 

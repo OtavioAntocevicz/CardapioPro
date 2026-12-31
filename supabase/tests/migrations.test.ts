@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
+import { PLAN_LIMITS } from '@/config/planLimits'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 /** Roda as migrações reais em um Postgres em memória, com os papéis e permissões padrão do Supabase. */
@@ -166,6 +167,18 @@ describe('restaurante novo', () => {
 })
 
 describe('limites do plano', () => {
+  it.each(['free', 'pro', 'enterprise'] as const)('o banco usa os números do site no %s', async (plan) => {
+    await as('postgres')
+    const [{ l }] = await rows<{ l: unknown }>(`select public.plan_limits('${plan}') l`)
+    const site = PLAN_LIMITS[plan]
+    expect(l).toEqual({
+      max_restaurants: site.maxRestaurants,
+      max_menus: site.maxMenus,
+      max_categories_per_menu: site.maxCategoriesPerMenu,
+      max_products: site.maxProducts,
+    })
+  })
+
   it('INSERT direto é negado em todas as tabelas', async () => {
     const r = await newRestaurant()
     const inserts = [
@@ -182,15 +195,15 @@ describe('limites do plano', () => {
     await expect(rows(`select public.create_menu('${r.id}', 'Jantar', 'jantar')`)).rejects.toThrow(
       /max_menus/,
     )
-    for (let i = 0; i < 10; i++) await newCategory(r, `C${i}`)
+    for (let i = 0; i < 3; i++) await newCategory(r, `C${i}`)
     await expect(newCategory(r, 'Mais uma')).rejects.toThrow(/max_categories_per_menu/)
   })
 
   it('pratos param no total do plano, com ou sem categoria', async () => {
     const r = await newRestaurant()
     const cat = await newCategory(r)
-    await addProducts(r, cat, 20)
-    await addProducts(r, null, 10)
+    await addProducts(r, cat, 3)
+    await addProducts(r, null, 2)
     await expect(addProducts(r, null, 1)).rejects.toThrow(/plan_limit_exceeded:max_products/)
     await db.exec(`delete from public.categories where id = '${cat}'`)
     await expect(addProducts(r, null, 1)).rejects.toThrow(/plan_limit_exceeded:max_products/)
@@ -201,10 +214,10 @@ describe('limites do plano', () => {
   it('no limite, trocar de categoria e editar continuam livres', async () => {
     const r = await newRestaurant()
     const cat = await newCategory(r)
-    await addProducts(r, null, 30)
+    await addProducts(r, null, 5)
     expect(
       await rows(`update public.products set price = 12, category_id = '${cat}' returning id`),
-    ).toHaveLength(30)
+    ).toHaveLength(5)
   })
 
   it('primeiro cardápio criado sem outro no ar já fica ativo', async () => {
@@ -241,9 +254,10 @@ describe('vencimento do plano', () => {
     const [{ d }] = await rows<{ d: Record<string, unknown> }>(`select public.public_restaurant('boteco') d`)
     expect(d.orders_enabled).toBe(paid)
     expect(d.theme).toEqual(paid ? { enabled: true } : null)
-    const second = rows(`select public.create_menu('${r.id}', 'Jantar', 'jantar')`)
-    if (paid) await second
-    else await expect(second).rejects.toThrow(/max_menus/)
+    for (let i = 0; i < 3; i++) await newCategory(r, `C${i}`)
+    const fourth = newCategory(r, 'C4')
+    if (paid) await fourth
+    else await expect(fourth).rejects.toThrow(/max_categories_per_menu/)
   })
 
   it('plano vencido não apaga pratos nem tira o cardápio do ar', async () => {

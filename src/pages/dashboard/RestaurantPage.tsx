@@ -1,5 +1,4 @@
 import { OpeningHoursEditor } from '@/components/OpeningHoursEditor'
-import { buttonClass } from '@/components/ui/buttonClass'
 import { Input, Select } from '@/components/ui/Field'
 import { SaveBar } from '@/components/ui/SaveBar'
 import { SwitchRow } from '@/components/ui/Switch'
@@ -167,9 +166,9 @@ export function RestaurantPage() {
             </Select>
           </section>
 
-          <section className="card">
-            <h2>Pedidos</h2>
-            {allowOrders ? (
+          {allowOrders ? (
+            <section className="card">
+              <h2>Pedidos</h2>
               <div className="mt-2">
                 <SwitchRow
                   title="Receber pelo WhatsApp"
@@ -185,17 +184,8 @@ export function RestaurantPage() {
                   onChange={(delivery) => set({ delivery })}
                 />
               </div>
-            ) : (
-              <>
-                <p className="mb-4 mt-2.5">
-                  No Free o cliente vê o cardápio e liga ou chama. No Pro ele monta o pedido e manda pronto.
-                </p>
-                <Link to="/app/plano" className={buttonClass('flame')}>
-                  Ver o Pro
-                </Link>
-              </>
-            )}
-          </section>
+            </section>
+          ) : null}
 
           <section className="card">
             <h2>Conta</h2>

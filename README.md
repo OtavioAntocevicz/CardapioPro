@@ -75,7 +75,8 @@ A conta de administrador é separada da conta de cliente: ela entra em `/admin`,
 ### Planos e vencimento
 
 - Preço do Pro: `PRO_MONTHLY_PRICE` em `src/data/plans.ts`.
-- Limites: `src/config/planLimits.ts` **e** `plan_limits` no banco. Mude os dois juntos, com uma migração nova.
+- Limites: `src/config/planLimits.ts` **e** `plan_limits` no banco. Mude os dois juntos, com uma migração nova. O teste em `supabase/tests` acusa diferença.
+- Pedido pelo WhatsApp: pronto, mas desligado em todos os planos. A chave é `ORDERS_AVAILABLE`, em `src/config/planLimits.ts`.
 - Plano pago vale até o vencimento mais 3 dias. Depois a conta volta aos limites do Free, sem apagar nada nem tirar o cardápio do ar.
 
 ## Deploy na Cloudflare

@@ -20,8 +20,8 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 const TEXT: Record<Plan, string> = {
-  free: 'Seu cardápio está no ar. O Pro acrescenta pedidos pelo WhatsApp, QR Code nas mesas e o seu visual.',
-  pro: 'Pedidos pelo WhatsApp, QR Code e visual próprio estão liberados.',
+  free: 'Seu cardápio está no ar. O Pro acrescenta mais pratos, QR Code nas mesas e o seu visual.',
+  pro: 'QR Code e visual próprio estão liberados.',
   enterprise: 'Tudo do Pro, com limites maiores e até 3 restaurantes.',
 }
 
@@ -135,8 +135,8 @@ function PlanRequest() {
       <h2>{renewing ? `Renovar o ${name}` : `Assinar o ${name}`}</h2>
       <p className="mb-[18px] mt-3">
         {wanted === 'pro'
-          ? 'Você envia o pedido, a gente responde com o Pix e libera assim que ele cair.'
-          : 'Você envia o pedido e a gente combina o valor pelo WhatsApp.'}
+          ? 'Deixe seu WhatsApp. Vamos mandar a chave Pix para você pagar, e o plano é liberado assim que o pagamento cair.'
+          : 'Deixe seu WhatsApp. Vamos chamar você para combinar o valor e a forma de pagamento.'}
       </p>
       <form className="grid gap-[18px]" onSubmit={submit} noValidate>
         <Segmented
