@@ -322,6 +322,26 @@ describe('dados do restaurante', () => {
   })
 })
 
+describe('cardápio público', () => {
+  it('vem inteiro de uma vez, só com o cardápio ativo e os pratos disponíveis', async () => {
+    const r = await newRestaurant()
+    await setPlan('enterprise')
+    const cat = await newCategory(r)
+    const [on, off] = await addProducts(r, cat, 2)
+    await db.exec(`update public.products set is_available = false where id = '${off.id}'`)
+    const [other] = await rows<{ id: string }>(`select id from public.create_menu('${r.id}', 'Almoço', 'almoco', false)`)
+    await addProducts({ id: r.id, menuId: other.id }, null, 1)
+    await as('anon')
+    const [{ d }] = await rows<{ d: Record<string, unknown> }>(`select public.public_menu('boteco') d`)
+    expect(d.restaurant).toEqual((await rows(`select public.public_restaurant('boteco') d`))[0].d)
+    expect(d.categories).toEqual([{ id: cat, name: 'Pratos' }])
+    expect(d.products).toEqual([
+      expect.objectContaining({ id: on.id, category_id: cat, name: 'Prato 1', price: 10, is_available: true }),
+    ])
+    expect(await rows(`select public.public_menu('nao-existe') d`)).toEqual([{ d: null }])
+  })
+})
+
 describe('erros do site', () => {
   it('visitante registra, repetição só conta, e apenas o admin lê e apaga', async () => {
     await as('anon')
