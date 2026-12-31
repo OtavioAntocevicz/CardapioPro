@@ -52,3 +52,16 @@ export async function removeImages(urls: (string | null | undefined)[]): Promise
   const { error } = await getSupabase().storage.from(BUCKET).remove(paths)
   if (error) console.warn('[CardápioPro] Foto antiga não removida:', error.message)
 }
+
+/** Apaga pelo caminho e devolve quantos saíram. O Storage aceita até mil por pedido. */
+export async function removeFiles(paths: string[]): Promise<number> {
+  let removed = 0
+  for (let i = 0; i < paths.length; i += 1000) {
+    const { data, error } = await getSupabase()
+      .storage.from(BUCKET)
+      .remove(paths.slice(i, i + 1000))
+    if (error) throw error
+    removed += data.length
+  }
+  return removed
+}

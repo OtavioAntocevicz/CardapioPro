@@ -1,12 +1,15 @@
+import { Button } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/Segmented'
 import { PageError, PageLoading } from '@/components/ui/PageState'
 import { fetchAdminAccounts } from '@/services/admin'
 import type { AdminAccount } from '@/types/database'
 import { formatDate } from '@/utils/date'
+import { formatPhone, whatsappUrl } from '@/utils/phone'
 import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { AccountActions } from './AccountActions'
 
 const FILTERS = [
   { id: 'todas', label: 'Todas' },
@@ -26,6 +29,7 @@ export function AdminAccountsPage() {
   const query = useQuery({ queryKey: ['admin-accounts'], queryFn: fetchAdminAccounts })
   const [params, setParams] = useSearchParams()
   const [search, setSearch] = useState('')
+  const [open, setOpen] = useState<string | null>(null)
   const filter = FILTERS.find((f) => f.id === params.get('ver'))?.id ?? 'todas'
 
   if (query.isError) return <PageError error={query.error} onRetry={() => void query.refetch()} />
@@ -67,7 +71,7 @@ export function AdminAccountsPage() {
               <strong className="block [overflow-wrap:anywhere]">{a.email}</strong>
               <span className="text-muted tabular-nums">
                 Cadastro em {formatDate(a.created_at)}.{' '}
-                {a.last_sign_in_at ? `Último acesso em ${formatDate(a.last_sign_in_at)}.` : 'Nunca entrou.'}
+                {a.last_seen_at ? `Último acesso em ${formatDate(a.last_seen_at)}.` : 'Nunca entrou.'}
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-x-4">
@@ -85,7 +89,28 @@ export function AdminAccountsPage() {
               {a.restaurants.length === 0 && !a.is_admin ? (
                 <span className="text-muted">Sem restaurante</span>
               ) : null}
+              {a.contact ? (
+                <a
+                  href={whatsappUrl(a.contact)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-link inline-flex min-h-11 items-center tabular-nums"
+                >
+                  {formatPhone(a.contact)}
+                </a>
+              ) : null}
+              {a.is_admin ? null : (
+                <Button
+                  variant="quiet"
+                  aria-expanded={open === a.id}
+                  aria-label={`Ações de ${a.email}`}
+                  onClick={() => setOpen(open === a.id ? null : a.id)}
+                >
+                  Ações
+                </Button>
+              )}
             </div>
+            {open === a.id ? <AccountActions account={a} /> : null}
           </li>
         ))}
       </ul>

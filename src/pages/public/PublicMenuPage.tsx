@@ -2,7 +2,7 @@ import { MenuView } from '@/components/menu/MenuView'
 import { menuSections } from '@/components/menu/sections'
 import { Logo } from '@/components/Logo'
 import { Spinner } from '@/components/ui/Spinner'
-import { fetchPublicMenu } from '@/services/publicMenu'
+import { countMenuVisit, fetchPublicMenu } from '@/services/publicMenu'
 import { parseRestaurantTheme } from '@/utils/menuTheme'
 import { parseOpeningHours } from '@/utils/openingHours'
 import { useQuery } from '@tanstack/react-query'
@@ -33,6 +33,11 @@ export function PublicMenuPage() {
       document.title = previous
     }
   }, [restaurantName])
+
+  const found = Boolean(restaurant) && !isPreview
+  useEffect(() => {
+    if (found) countMenuVisit(slug)
+  }, [found, slug])
 
   if (isLoading) {
     return (

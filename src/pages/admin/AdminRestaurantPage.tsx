@@ -9,11 +9,12 @@ import { showToast } from '@/store/toastStore'
 import type { AdminRestaurant, Plan, SubscriptionStatus } from '@/types/database'
 import { addMonths, endOfDayIso, formatDate, formatDateTime, toDateInput } from '@/utils/date'
 import { errorMessage } from '@/utils/errors'
-import { formatPhone, whatsappUrl } from '@/utils/phone'
+import { formatPhone } from '@/utils/phone'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, MessageCircle } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ownerChat } from './ownerContact'
 import { auditText, planSituation, SITUATION_TAG, STATUS_OPTIONS } from './planStatus'
 
 export function AdminRestaurantPage() {
@@ -39,6 +40,7 @@ export function AdminRestaurantPage() {
 
 function RestaurantDetail({ restaurant: r }: { restaurant: AdminRestaurant }) {
   const situation = planSituation(r)
+  const chat = ownerChat(r)
   const auditQuery = useQuery({
     queryKey: ['admin-audit', r.id],
     queryFn: () => fetchAuditLogs(r.id),
@@ -54,7 +56,8 @@ function RestaurantDetail({ restaurant: r }: { restaurant: AdminRestaurant }) {
           <div className="min-w-0">
             <h1 className="text-[34px] [overflow-wrap:anywhere]">{r.name}</h1>
             <p className="text-muted [overflow-wrap:anywhere]">
-              Desde {formatDate(r.created_at)}
+              Desde {formatDate(r.created_at)}. Acessos ao cardápio: {r.visits_today.toLocaleString('pt-BR')} hoje,{' '}
+              {r.visits_30_days.toLocaleString('pt-BR')} em 30 dias.
             </p>
           </div>
         </div>
@@ -63,10 +66,10 @@ function RestaurantDetail({ restaurant: r }: { restaurant: AdminRestaurant }) {
           <a href={`/m/${r.slug}`} target="_blank" rel="noreferrer" className={buttonClass('quiet')}>
             Ver cardápio
           </a>
-          {r.whatsapp ? (
-            <a href={whatsappUrl(r.whatsapp)} target="_blank" rel="noreferrer" className={buttonClass()}>
+          {chat ? (
+            <a href={chat.url} target="_blank" rel="noreferrer" className={buttonClass()}>
               <MessageCircle size={19} aria-hidden />
-              WhatsApp
+              {chat.label}
             </a>
           ) : null}
         </div>
@@ -120,11 +123,12 @@ function OwnerCard({ restaurant: r }: { restaurant: AdminRestaurant }) {
   ]
   if (owner && contact) {
     rows.push(
-      ['WhatsApp', contact.whatsapp ? formatPhone(contact.whatsapp) : 'Não informado'],
+      ['WhatsApp do dono', owner.contact ? formatPhone(owner.contact) : 'Não informado'],
+      ['WhatsApp do restaurante', contact.whatsapp ? formatPhone(contact.whatsapp) : 'Não informado'],
       ['Telefone', contact.phone ? formatPhone(contact.phone) : 'Não informado'],
       ['Endereço', contact.address || 'Não informado'],
       ['Conta criada em', formatDate(owner.created_at)],
-      ['Último acesso', owner.last_sign_in_at ? formatDateTime(owner.last_sign_in_at) : 'Nunca entrou'],
+      ['Último acesso ao painel', owner.last_seen_at ? formatDateTime(owner.last_seen_at) : 'Nunca entrou'],
     )
   }
 

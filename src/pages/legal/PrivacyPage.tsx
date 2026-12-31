@@ -12,6 +12,8 @@ export function PrivacyPage() {
       <LegalSection title="Dados de quem tem conta">
         <ul>
           <li>Email e senha, para entrar no painel. A senha é guardada de forma cifrada e não temos como lê-la.</li>
+          <li>WhatsApp informado no cadastro, para falarmos com você sobre a conta, o plano e a cobrança. Ele não aparece no cardápio.</li>
+          <li>Data do último uso do painel, para oferecer ajuda a quem parou de usar.</li>
           <li>Nome do restaurante, cardápios, categorias, pratos, preços, fotos e links de redes sociais que você cadastrar.</li>
           <li>Endereço, telefone, WhatsApp e horário do restaurante, se você preencher.</li>
           <li>WhatsApp e mensagem, quando você abre um chamado no Suporte ou pede um plano.</li>
@@ -29,6 +31,10 @@ export function PrivacyPage() {
           técnicos do acesso, como endereço IP, data e tipo de navegador, para segurança e funcionamento.
         </p>
         <p>
+          Contamos quantos acessos cada cardápio teve por dia. Guardamos só o total, por até 400 dias, sem nada que identifique
+          quem visitou.
+        </p>
+        <p>
           Quando uma página falha, registramos o erro, a página e o tipo de navegador para corrigir o
           problema, sem identificar quem estava usando. Registros sem repetição há mais de 30 dias
           são apagados em limpezas automáticas.
@@ -37,6 +43,7 @@ export function PrivacyPage() {
       <LegalSection title="Para que usamos e com que base">
         <ul>
           <li>Criar a conta, publicar o cardápio e atender chamados: execução do contrato com você.</li>
+          <li>Avisar sobre vencimento e oferecer ajuda pelo WhatsApp do cadastro: execução do contrato e legítimo interesse.</li>
           <li>Proteger o serviço contra fraude e abuso: legítimo interesse.</li>
           <li>Guardar registros que a lei exige: obrigação legal.</li>
         </ul>
@@ -60,7 +67,7 @@ export function PrivacyPage() {
       </LegalSection>
       <LegalSection title="O que fica no seu aparelho">
         <p>
-          O navegador guarda a sessão de quem entrou no painel, o último cardápio aberto e uma cópia do aplicativo para abrir mais rápido. Você pode apagar tudo
+          O navegador guarda a sessão de quem entrou no painel, o último cardápio aberto, o dia do último acesso a cada cardápio e uma cópia do aplicativo para abrir mais rápido. Você pode apagar tudo
           limpando os dados do site.
         </p>
       </LegalSection>

@@ -105,6 +105,16 @@ export interface AdminRestaurant {
   categories_count: number
   products_count: number
   created_at: string
+  /** WhatsApp do cadastro do dono ou, em contas antigas, o do restaurante. */
+  contact: string | null
+  last_seen_at: string | null
+  visits_today: number
+  visits_30_days: number
+}
+
+export interface AdminActivity {
+  accounts: { id: string; whatsapp: string | null; last_seen_at: string | null }[]
+  restaurants: { id: string; owner_id: string; visits_today: number; visits_30_days: number }[]
 }
 
 export interface AdminAccount {
@@ -114,6 +124,9 @@ export interface AdminAccount {
   is_admin: boolean
   created_at: string
   last_sign_in_at: string | null
+  /** WhatsApp informado no cadastro. Contas antigas não têm. */
+  contact: string | null
+  last_seen_at: string | null
   restaurants: {
     id: string
     name: string

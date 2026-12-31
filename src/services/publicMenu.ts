@@ -1,5 +1,6 @@
 import { ORDERS_AVAILABLE } from '@/config/planLimits'
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from '@/config/supabase'
+import { toDateInput } from '@/utils/date'
 import type { Category, Product, PublicRestaurant } from '@/types/database'
 
 export type PublicMenu = {
@@ -38,4 +39,26 @@ export async function fetchPublicMenu(slug: string): Promise<PublicMenu | null> 
       restaurant: { ...menu.restaurant, orders_enabled: menu.restaurant.orders_enabled && ORDERS_AVAILABLE },
     }
   )
+}
+
+/**
+ * Soma um acesso ao cardápio, uma vez por dia em cada aparelho. Não conta quem está com a conta
+ * aberta no aparelho, que costuma ser o próprio restaurante conferindo.
+ */
+export function countMenuVisit(slug: string): void {
+  try {
+    if (Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k))) return
+    const key = `cardapiopro:acesso:${slug}`
+    const today = toDateInput(new Date())
+    if (localStorage.getItem(key) === today) return
+    localStorage.setItem(key, today)
+  } catch {
+    // Navegador sem armazenamento: conta assim mesmo.
+  }
+  void fetch(`${SUPABASE_URL}/rest/v1/rpc/count_menu_visit`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({ p_slug: slug }),
+    keepalive: true,
+  }).catch(() => {})
 }

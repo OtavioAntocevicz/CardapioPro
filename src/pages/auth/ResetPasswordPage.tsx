@@ -3,8 +3,10 @@ import { buttonClass } from '@/components/ui/buttonClass'
 import { Input } from '@/components/ui/Field'
 import { Spinner } from '@/components/ui/Spinner'
 import { AuthLayout } from '@/layouts/AuthLayout'
+import { verifyActiveAuthenticator } from '@/services/mfa'
 import { getSupabase } from '@/services/supabase'
 import { useAuthStore } from '@/store/authStore'
+import { errorMessage } from '@/utils/errors'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
@@ -15,6 +17,8 @@ export function ResetPasswordPage() {
   const navigate = useNavigate()
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
+  /** `null` até o Supabase exigir o autenticador, que só o administrador usa. */
+  const [code, setCode] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -51,8 +55,22 @@ export function ResetPasswordPage() {
       return
     }
     setLoading(true)
+    if (code !== null) {
+      try {
+        await verifyActiveAuthenticator(code)
+      } catch (err) {
+        setLoading(false)
+        setError(errorMessage(err, 'Não deu para conferir o código. Tente de novo.'))
+        return
+      }
+    }
     const { error: err } = await getSupabase().auth.updateUser({ password })
     setLoading(false)
+    if (err?.code === 'insufficient_aal') {
+      setCode('')
+      setError('Digite também o código do autenticador.')
+      return
+    }
     if (err) {
       setError(
         err.code === 'same_password'
@@ -87,6 +105,17 @@ export function ResetPasswordPage() {
           value={confirmation}
           onChange={(e) => setConfirmation(e.target.value)}
         />
+        {code !== null ? (
+          <Input
+            label="Código do autenticador"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            required
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+          />
+        ) : null}
         {error ? (
           <p role="alert" className="field-error">
             {error}

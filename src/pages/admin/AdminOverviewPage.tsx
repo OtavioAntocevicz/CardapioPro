@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { SiteUsageBar } from './SiteUsageBar'
 import { SpaceMeters } from './SpaceMeters'
+import { isStopped, needsCharge, ownerChat, STOPPED_DAYS } from './ownerContact'
 import { auditText, isPaying, planSituation } from './planStatus'
 
 export function AdminOverviewPage() {
@@ -26,7 +27,9 @@ export function AdminOverviewPage() {
   const restaurants = restaurantsQuery.data
   const paying = restaurants.filter(isPaying).length
 
-  const todo = [
+  const stopped = restaurants.filter(isStopped).length
+
+  const todo: { to: string; title: string; text: string; chat?: string }[] = [
     ...restaurants
       .filter((r) => r.owner_is_admin)
       .map((r) => ({
@@ -35,14 +38,22 @@ export function AdminOverviewPage() {
         text: 'Está em uma conta de administrador. Transfira para a conta do dono.',
       })),
     ...restaurants
-      .map((r) => ({ r, s: planSituation(r) }))
-      .filter(
-        ({ r, s }) =>
-          (s.id === 'expired' || s.id === 'expiring') &&
-          r.subscription_status !== 'paused' &&
-          r.subscription_status !== 'canceled',
-      )
-      .map(({ r, s }) => ({ to: `/admin/restaurantes/${r.id}`, title: r.name, text: s.text })),
+      .filter(needsCharge)
+      .map((r) => ({
+        to: `/admin/restaurantes/${r.id}`,
+        title: r.name,
+        text: planSituation(r).text,
+        chat: ownerChat(r)?.url,
+      })),
+    ...(stopped > 0
+      ? [
+          {
+            to: '/admin/restaurantes?ver=parados',
+            title: 'Clientes parados',
+            text: `${stopped} sem abrir o painel há ${STOPPED_DAYS} dias ou mais`,
+          },
+        ]
+      : []),
     ...(spaceQuery.data ? spaceUsage(spaceQuery.data) : [])
       .filter((u) => u.near)
       .map((u) => ({ to: '/admin/espaco', title: `${u.label} perto do limite`, text: u.warning })),
@@ -109,9 +120,22 @@ export function AdminOverviewPage() {
                   <strong className="block [overflow-wrap:anywhere]">{t.title}</strong>
                   <span className="text-muted">{t.text}</span>
                 </p>
-                <Link to={t.to} className={buttonClass('quiet', 'shrink-0')} aria-label={`Abrir ${t.title}`}>
-                  Abrir
-                </Link>
+                <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                  {t.chat ? (
+                    <a
+                      href={t.chat}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={buttonClass()}
+                      aria-label={`Cobrar ${t.title} no WhatsApp`}
+                    >
+                      Cobrar
+                    </a>
+                  ) : null}
+                  <Link to={t.to} className={buttonClass('quiet')} aria-label={`Abrir ${t.title}`}>
+                    Abrir
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>

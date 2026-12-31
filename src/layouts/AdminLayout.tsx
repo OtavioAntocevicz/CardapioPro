@@ -1,10 +1,19 @@
 import { PanelShell } from '@/layouts/PanelShell'
+import { AdminGate } from '@/pages/admin/AdminGate'
 import { fetchAdminOverview } from '@/services/admin'
 import { useQuery } from '@tanstack/react-query'
 import { ChartNoAxesColumn, LifeBuoy, Store, TriangleAlert, Users } from 'lucide-react'
 import { Outlet } from 'react-router-dom'
 
 export function AdminLayout() {
+  return (
+    <AdminGate>
+      <AdminShell />
+    </AdminGate>
+  )
+}
+
+function AdminShell() {
   const { data } = useQuery({ queryKey: ['admin-overview'], queryFn: fetchAdminOverview })
   return (
     <PanelShell
