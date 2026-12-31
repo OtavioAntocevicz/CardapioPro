@@ -1,7 +1,10 @@
 import { PageError, PageLoading } from '@/components/ui/PageState'
-import { fetchAdminSpace } from '@/services/admin'
+import { Button } from '@/components/ui/Button'
+import { deleteUnusedPhotos, fetchAdminSpace } from '@/services/admin'
 import { formatBytes } from '@/utils/format'
-import { useQuery } from '@tanstack/react-query'
+import { showToast } from '@/store/toastStore'
+import { errorMessage } from '@/utils/errors'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SpaceMeters } from './SpaceMeters'
@@ -12,6 +15,7 @@ const TABLES: Record<string, string> = {
   categories: 'Categorias',
   products: 'Pratos',
   support_notifications: 'Chamados',
+  menu_visits: 'Acessos aos cardápios',
   client_errors: 'Erros do site',
   admin_audit_logs: 'Histórico de planos',
   platform_admins: 'Administradores',
@@ -61,12 +65,7 @@ export function AdminSpacePage() {
             </li>
           ))}
         </ul>
-        {data.unused_count > 0 ? (
-          <p className="mt-4 border-t border-line pt-4 text-muted">
-            Sem uso: {photos(data.unused_count)}, {formatBytes(data.unused_bytes)}. São fotos que nenhum prato, logo
-            ou capa usa mais.
-          </p>
-        ) : null}
+        {data.unused_count > 0 ? <UnusedPhotos count={data.unused_count} bytes={data.unused_bytes} /> : null}
       </section>
 
       <section className="card [--c:5]">
@@ -83,6 +82,33 @@ export function AdminSpacePage() {
           ))}
         </dl>
       </section>
+    </div>
+  )
+}
+
+function UnusedPhotos({ count, bytes }: { count: number; bytes: number }) {
+  const qc = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: deleteUnusedPhotos,
+    onSuccess: (removed) => {
+      showToast(`${photos(removed)} de foto ${removed === 1 ? 'apagado' : 'apagados'}`)
+      return qc.invalidateQueries({ queryKey: ['admin-space'] })
+    },
+  })
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+      <p className="max-w-[44ch] text-muted">
+        Sem uso: {photos(count)}, {formatBytes(bytes)}. São fotos que nenhum prato, logo ou capa usa mais.
+      </p>
+      <Button variant="quiet" loading={mutation.isPending} onClick={() => mutation.mutate()}>
+        Apagar sem uso
+      </Button>
+      {mutation.isError ? (
+        <p className="field-error w-full" role="alert">
+          {errorMessage(mutation.error, 'Não deu para apagar. Tente de novo.')}
+        </p>
+      ) : null}
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { Input } from '@/components/ui/Field'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { getSupabase } from '@/services/supabase'
 import { useAuthStore } from '@/store/authStore'
+import { parsePhone } from '@/utils/phone'
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 
@@ -11,6 +12,7 @@ export function RegisterPage() {
   const initialized = useAuthStore((s) => s.initialized)
 
   const [email, setEmail] = useState('')
+  const [whatsapp, setWhatsapp] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -29,6 +31,11 @@ export function RegisterPage() {
       setError('Informe um email válido.')
       return
     }
+    const phone = parsePhone(whatsapp)
+    if (!phone) {
+      setError('Escreva o WhatsApp com DDD, como (11) 99999-9999.')
+      return
+    }
     if (password.length < 6) {
       setError('A senha deve ter pelo menos 6 caracteres.')
       return
@@ -37,7 +44,7 @@ export function RegisterPage() {
     const { data, error: err } = await getSupabase().auth.signUp({
       email: normalizedEmail,
       password,
-      options: { emailRedirectTo: `${window.location.origin}/app` },
+      options: { emailRedirectTo: `${window.location.origin}/app`, data: { whatsapp: phone } },
     })
     setLoading(false)
     if (err) {
@@ -76,6 +83,18 @@ export function RegisterPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            disabled={loading}
+          />
+          <Input
+            type="tel"
+            name="tel"
+            label="WhatsApp"
+            hint="Para falarmos com você sobre a conta e o plano. Não aparece no cardápio."
+            autoComplete="tel-national"
+            placeholder="(11) 99999-9999"
+            required
+            value={whatsapp}
+            onChange={(e) => setWhatsapp(e.target.value)}
             disabled={loading}
           />
           <Input

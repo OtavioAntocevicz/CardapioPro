@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { fetchPublicMenu } from './publicMenu'
+import { countMenuVisit, fetchPublicMenu } from './publicMenu'
 
 const menu = (name: string) => ({ restaurant: { name, orders_enabled: false }, categories: [], products: [] })
 const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
@@ -7,6 +7,7 @@ const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body
 afterEach(() => {
   vi.unstubAllGlobals()
   delete window.earlyMenu
+  localStorage.clear()
 })
 
 it('aproveita uma vez o pedido adiantado, e só do mesmo cardápio', async () => {
@@ -27,4 +28,20 @@ it('separa cardápio que não existe de falha', async () => {
   expect(await fetchPublicMenu('x')).toBeNull()
   vi.stubGlobal('fetch', async () => answer({}, 500))
   await expect(fetchPublicMenu('x')).rejects.toThrow('500')
+})
+
+it('conta um acesso por dia em cada aparelho, e não conta o dono', () => {
+  const f = vi.fn(async () => answer(null))
+  vi.stubGlobal('fetch', f)
+  countMenuVisit('boteco')
+  countMenuVisit('boteco')
+  expect(f).toHaveBeenCalledTimes(1)
+  countMenuVisit('outro')
+  expect(f).toHaveBeenCalledTimes(2)
+  localStorage.setItem('cardapiopro:acesso:boteco', '2020-01-01')
+  countMenuVisit('boteco')
+  expect(f).toHaveBeenCalledTimes(3)
+  localStorage.setItem('sb-x-auth-token', '{}')
+  countMenuVisit('mais-um')
+  expect(f).toHaveBeenCalledTimes(3)
 })

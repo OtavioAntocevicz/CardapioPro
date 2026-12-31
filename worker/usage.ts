@@ -22,7 +22,7 @@ export async function countRequest(env: Env): Promise<void> {
 async function isPlatformAdmin(request: Request, env: Env): Promise<boolean> {
   const authorization = request.headers.get('authorization')
   if (!authorization) return false
-  const res = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/rpc/is_platform_admin`, {
+  const res = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/rpc/admin_session_ok`, {
     method: 'POST',
     headers: { apikey: env.VITE_SUPABASE_ANON_KEY, authorization, 'content-type': 'application/json' },
     body: '{}',

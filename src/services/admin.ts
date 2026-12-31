@@ -1,5 +1,7 @@
+import { RESET_PASSWORD_PATH } from '@/config/routes'
 import type {
   AdminAccount,
+  AdminActivity,
   AdminAuditLog,
   AdminOverview,
   AdminRestaurant,
@@ -8,6 +10,7 @@ import type {
   Plan,
   SubscriptionStatus,
 } from '@/types/database'
+import { removeFiles } from './storage'
 import { getSupabase } from './supabase'
 
 export async function fetchIsPlatformAdmin(): Promise<boolean> {
@@ -43,15 +46,76 @@ export async function fetchSiteUsage(): Promise<SiteUsage | null> {
 }
 
 export async function fetchAdminRestaurants(): Promise<AdminRestaurant[]> {
-  const { data, error } = await getSupabase().rpc('admin_list_restaurants')
+  const [{ data, error }, activity] = await Promise.all([
+    getSupabase().rpc('admin_list_restaurants'),
+    fetchAdminActivity(),
+  ])
   if (error) throw error
-  return (data ?? []) as AdminRestaurant[]
+  const accounts = new Map(activity.accounts.map((a) => [a.id, a]))
+  const restaurants = new Map(activity.restaurants.map((r) => [r.id, r]))
+  return ((data ?? []) as AdminRestaurant[]).map((r) => {
+    const own = restaurants.get(r.id)
+    const owner = own && accounts.get(own.owner_id)
+    return {
+      ...r,
+      contact: owner?.whatsapp ?? r.whatsapp,
+      last_seen_at: owner?.last_seen_at ?? null,
+      visits_today: own?.visits_today ?? 0,
+      visits_30_days: own?.visits_30_days ?? 0,
+    }
+  })
+}
+
+async function fetchAdminActivity(): Promise<AdminActivity> {
+  const { data, error } = await getSupabase().rpc('admin_activity')
+  if (error) throw error
+  return data as AdminActivity
 }
 
 export async function fetchAdminAccounts(): Promise<AdminAccount[]> {
-  const { data, error } = await getSupabase().rpc('admin_list_accounts')
+  const [{ data, error }, activity] = await Promise.all([
+    getSupabase().rpc('admin_list_accounts'),
+    fetchAdminActivity(),
+  ])
   if (error) throw error
-  return (data ?? []) as AdminAccount[]
+  const accounts = new Map(activity.accounts.map((a) => [a.id, a]))
+  return ((data ?? []) as AdminAccount[]).map((a) => ({
+    ...a,
+    contact: accounts.get(a.id)?.whatsapp ?? null,
+    last_seen_at: accounts.get(a.id)?.last_seen_at ?? null,
+  }))
+}
+
+const EMAIL_LIMIT = 'Muitos emails seguidos. Espere alguns minutos e tente de novo.'
+
+export async function sendPasswordReset(email: string): Promise<void> {
+  const { error } = await getSupabase().auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}${RESET_PASSWORD_PATH}`,
+  })
+  if (error) throw error.status === 429 ? new Error(EMAIL_LIMIT) : error
+}
+
+export async function resendConfirmation(email: string): Promise<void> {
+  const { error } = await getSupabase().auth.resend({
+    type: 'signup',
+    email,
+    options: { emailRedirectTo: `${window.location.origin}/app` },
+  })
+  if (error) throw error.status === 429 ? new Error(EMAIL_LIMIT) : error
+}
+
+/** Apaga a conta, os restaurantes e as fotos. Se as fotos falharem, elas aparecem em Espaço usado. */
+export async function deleteAccount(id: string): Promise<void> {
+  const { data, error } = await getSupabase().rpc('admin_delete_account', { p_user_id: id })
+  if (error) throw error
+  await removeFiles(data as string[]).catch((err) => console.warn('[CardápioPro] Fotos não removidas:', err))
+}
+
+/** Devolve quantos arquivos apagou. */
+export async function deleteUnusedPhotos(): Promise<number> {
+  const { data, error } = await getSupabase().rpc('admin_unused_files')
+  if (error) throw error
+  return removeFiles(data as string[])
 }
 
 export async function setRestaurantPlan(input: {

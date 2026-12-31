@@ -2,7 +2,22 @@
 
 Análise de 31/12/2026, feita lendo as telas de `/admin`, as funções do banco e as permissões. Tamanho: P, M ou G. Nenhum item da lista precisa de plano pago.
 
-## O que existe
+## Situação em 31/12/2026
+
+| Itens | Situação |
+| --- | --- |
+| 2, 4, 6, 8, 9, 11 | Feitos |
+| 1 (pagamentos), 3 (cópia de segurança), 5 (ver como o cliente) | Adiados por decisão do dono do projeto |
+| 7 (funil) | Descartado: o cadastro é curto |
+
+Como ficou:
+
+- **Cliente parado** é quem não abre o painel há 30 dias. Dois meses sem alterar o cardápio não serve de sinal: um restaurante satisfeito pode passar meses sem mudar nada. A data vem da renovação da sessão, porque quem fica conectado não digita a senha de novo.
+- **Acessos** contam uma vez por dia em cada aparelho e ignoram aparelhos com conta aberta. Só o total por dia é guardado, por 400 dias.
+- **Autenticador** vale por 48 horas ou até sair. A exigência está no banco (`admin_session_ok`), não só na tela. Se o celular for perdido, apague o cadastro no SQL Editor do Supabase: `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'EMAIL_DO_ADMIN')`.
+- **Fotos** de prato, cardápio, logo e capa excluídos ou trocados já saem na hora. O botão em Espaço usado apaga as que sobraram de falhas. Textos e preços ocupam poucos KB, então não vale apagar dados de clientes para ganhar espaço.
+
+## O que existia antes
 
 | Tela | Resolve | Falta |
 | --- | --- | --- |
