@@ -51,7 +51,7 @@ export function AdminOverviewPage() {
   const numbers = [
     { label: 'Restaurantes', value: restaurants.length },
     { label: 'Pagando o Pro', value: paying },
-    { label: 'Contas sem restaurante', value: overview.accounts_without_restaurant },
+    { label: 'Contas sem restaurante', value: overview.accounts_without_restaurant, to: '/admin/contas?ver=sem' },
   ]
 
   return (
@@ -69,6 +69,11 @@ export function AdminOverviewPage() {
         <section key={n.label} className="card [--c:4]">
           <h2>{n.label}</h2>
           <p className="big mt-5 tabular-nums">{n.value}</p>
+          {n.to ? (
+            <Link to={n.to} className="text-link mt-2 inline-flex min-h-11 items-center">
+              Ver quais
+            </Link>
+          ) : null}
         </section>
       ))}
 

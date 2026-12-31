@@ -68,6 +68,7 @@ A conta de administrador é separada da conta de cliente: ela entra em `/admin`,
 
    - **Resumo**: receita, planos vencendo, chamados e erros recentes.
    - **Restaurantes**: plano, vencimento, anotação do pagamento, histórico e troca de dono.
+   - **Contas**: quem se cadastrou, último acesso e quem ainda não criou restaurante.
    - **Chamados**: pedidos de plano e suporte, com link para o WhatsApp.
    - **Erros do site**: falhas no navegador de clientes e visitantes.
 
