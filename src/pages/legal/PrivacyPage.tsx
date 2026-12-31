@@ -29,11 +29,6 @@ export function PrivacyPage() {
           técnicos do acesso, como endereço IP, data e tipo de navegador, para segurança e funcionamento.
         </p>
         <p>
-          Se você montar um pedido, o nome, o endereço e as observações que digitar servem só para escrever a
-          mensagem no seu aparelho. O CardápioPro não recebe nem guarda esses dados: eles seguem pelo WhatsApp
-          para o restaurante, que responde pelo uso que fizer deles.
-        </p>
-        <p>
           Quando uma página falha, registramos o erro, a página e o tipo de navegador para corrigir o
           problema, sem identificar quem estava usando. Registros sem repetição há mais de 30 dias
           são apagados em limpezas automáticas.
@@ -53,7 +48,7 @@ export function PrivacyPage() {
         <ul>
           <li>Supabase: login, banco de dados e fotos.</li>
           <li>Cloudflare e Vercel: hospedagem do site.</li>
-          <li>WhatsApp (Meta): só quando você toca em um link de conversa ou envia um pedido.</li>
+          <li>WhatsApp (Meta): só quando você toca em um link de conversa.</li>
           <li>Google (Gmail): envio de emails da conta, como o de recuperação de senha.</li>
         </ul>
         <p>
@@ -65,7 +60,7 @@ export function PrivacyPage() {
       </LegalSection>
       <LegalSection title="O que fica no seu aparelho">
         <p>
-          O navegador guarda a sessão de quem entrou no painel, o último cardápio aberto, os pratos do pedido em andamento (até fechar a aba) e uma cópia do aplicativo para abrir mais rápido. Você pode apagar tudo
+          O navegador guarda a sessão de quem entrou no painel, o último cardápio aberto e uma cópia do aplicativo para abrir mais rápido. Você pode apagar tudo
           limpando os dados do site.
         </p>
       </LegalSection>

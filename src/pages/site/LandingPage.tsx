@@ -85,14 +85,13 @@ export function LandingPage() {
 
           <article className="card flex min-h-[260px] flex-col justify-between gap-5 [--c:4] sm:p-[30px]">
             <p className="flex flex-col gap-[3px] self-start rounded-[26px] rounded-bl-lg bg-paper px-5 py-4">
-              <strong>Pedido para Boteco da Vila</strong>
-              <span>1x Coxinha de frango</span>
-              <span>2x Chope claro</span>
-              <strong className="tabular-nums">Total R$ 52,90</strong>
+              <strong>Boteco da Vila</strong>
+              <span>Aberto agora</span>
+              <span className="tabular-nums">Hoje, das 11:00 às 23:00</span>
             </p>
             <div>
-              <h3 className="text-[26px]">O pedido chega escrito</h3>
-              <p className="mt-2 text-muted">Na sua conversa do WhatsApp, com mesa, nome e pagamento.</p>
+              <h3 className="text-[26px]">Mostra se está aberto</h3>
+              <p className="mt-2 text-muted">O cliente vê o horário de hoje, o endereço e o telefone.</p>
             </div>
           </article>
           <article className="card flex min-h-[330px] flex-col justify-end overflow-hidden text-white [--c:4] sm:p-[30px]">

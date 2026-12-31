@@ -1,3 +1,4 @@
+import { ORDERS_AVAILABLE } from '@/config/planLimits'
 import type { PublicRestaurant, Restaurant, RestaurantContact } from '@/types/database'
 import type { RestaurantTheme } from '@/types/theme'
 import { parseRestaurantTheme } from '@/utils/menuTheme'
@@ -26,7 +27,8 @@ export async function fetchMyRestaurant(): Promise<Restaurant | null> {
 export async function fetchRestaurantBySlug(slug: string): Promise<PublicRestaurant | null> {
   const { data, error } = await getSupabasePublic().rpc('public_restaurant', { p_slug: slug })
   if (error) throw error
-  return data as PublicRestaurant | null
+  const restaurant = data as PublicRestaurant | null
+  return restaurant && { ...restaurant, orders_enabled: restaurant.orders_enabled && ORDERS_AVAILABLE }
 }
 
 /** Limite do plano, plano herdado e cardápio "Principal" são resolvidos no banco. */

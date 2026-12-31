@@ -50,8 +50,8 @@ Revisão jurídica dos Termos e da Política de privacidade. O envio de email (S
 | Ordenar categorias e pratos | Setas de subir e descer |
 | Fotos | Reduzidas no navegador antes do envio. Limite de 5 MB no banco. Foto trocada ou de prato excluído é apagada |
 | Erros e dependências | Registro próprio em `/admin/erros`, sem identificar o visitante. Pacotes de produção sem alertas e CI no Node 24 |
-| Pedido pelo WhatsApp | Recurso do Pro. O pedido chega escrito na conversa e fica bloqueado fora do horário |
-| Preço e limites | Pro a R$ 39,90 por mês. Free com 30 pratos e 10 categorias, Pro com 300 pratos e 30 categorias por cardápio |
+| Pedido pelo WhatsApp | Pronto, mas desligado em todos os planos desde 30/12/2026 (`ORDERS_AVAILABLE`) |
+| Preço e limites | Pro a R$ 39,90 por mês. Free com 5 pratos e 3 categorias, Pro com 50 e 10, os dois com 1 cardápio. Enterprise com 100 pratos, 50 categorias e 5 cardápios |
 | Vencimento | Vale até a data mais 3 dias. Depois volta aos limites do Free sem apagar nada nem sair do ar |
 | Administração | Área `/admin` separada. Conta de administrador não tem restaurante nem entra no painel do cliente |
 

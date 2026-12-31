@@ -15,7 +15,8 @@ import { isValidSlug, slugify } from '@/utils/slug'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 
-const STARTER_CATEGORIES = ['Entradas', 'Pratos', 'Bebidas', 'Sobremesas']
+/** Cabem no limite de categorias do Free. */
+const STARTER_CATEGORIES = ['Entradas', 'Pratos', 'Bebidas']
 const sections = demoSections(DEMO_DISHES)
 
 async function createWithCategories(input: { name: string; slug: string }) {

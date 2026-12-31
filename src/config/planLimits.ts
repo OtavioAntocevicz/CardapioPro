@@ -10,34 +10,40 @@ export type PlanLimits = {
   allowOrders: boolean
 }
 
+/**
+ * Pedido pelo WhatsApp, desligado em todos os planos. Para voltar, mude para `true` e recoloque o recurso
+ * nos textos do site, dos planos, dos Termos e da Privacidade.
+ */
+export const ORDERS_AVAILABLE: boolean = false
+
 /** Os mesmos números estão em `plan_limits` no banco. Mude os dois juntos. */
 export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
   free: {
     maxRestaurants: 1,
     maxMenus: 1,
-    maxCategoriesPerMenu: 10,
-    maxProducts: 30,
+    maxCategoriesPerMenu: 3,
+    maxProducts: 5,
     allowQrCode: false,
     allowCustomization: false,
     allowOrders: false,
   },
   pro: {
     maxRestaurants: 1,
-    maxMenus: 3,
-    maxCategoriesPerMenu: 30,
-    maxProducts: 300,
+    maxMenus: 1,
+    maxCategoriesPerMenu: 10,
+    maxProducts: 50,
     allowQrCode: true,
     allowCustomization: true,
-    allowOrders: true,
+    allowOrders: ORDERS_AVAILABLE,
   },
   enterprise: {
     maxRestaurants: 3,
-    maxMenus: 10,
+    maxMenus: 5,
     maxCategoriesPerMenu: 50,
-    maxProducts: 1000,
+    maxProducts: 100,
     allowQrCode: true,
     allowCustomization: true,
-    allowOrders: true,
+    allowOrders: ORDERS_AVAILABLE,
   },
 }
 

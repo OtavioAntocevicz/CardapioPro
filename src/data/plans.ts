@@ -34,8 +34,7 @@ export const PLAN_MARKETING: Record<Plan, PlanMarketing> = {
     priceNote: 'por mês, no Pix, sem fidelidade',
     highlights: [
       `${PLAN_LIMITS.pro.maxProducts} pratos e ${PLAN_LIMITS.pro.maxCategoriesPerMenu} categorias`,
-      `Até ${PLAN_LIMITS.pro.maxMenus} cardápios`,
-      'Pedido pelo WhatsApp',
+      'Um cardápio no ar',
       'QR Code para as mesas',
       'Suas cores, letra, logo e capa',
     ],
@@ -47,6 +46,8 @@ export const PLAN_MARKETING: Record<Plan, PlanMarketing> = {
     priceNote: 'para redes e franquias',
     highlights: [
       'Tudo do Pro',
+      `${PLAN_LIMITS.enterprise.maxProducts} pratos e ${PLAN_LIMITS.enterprise.maxCategoriesPerMenu} categorias`,
+      `Até ${PLAN_LIMITS.enterprise.maxMenus} cardápios`,
       `Até ${PLAN_LIMITS.enterprise.maxRestaurants} restaurantes na mesma conta`,
     ],
   },
@@ -66,7 +67,7 @@ const limitRow = (
 
 const featureRow = (
   label: string,
-  key: 'allowOrders' | 'allowQrCode' | 'allowCustomization',
+  key: 'allowQrCode' | 'allowCustomization',
 ): ComparisonRow => ({
   label,
   free: PLAN_LIMITS.free[key],
@@ -83,7 +84,6 @@ export const PLAN_COMPARISON_ROWS: ComparisonRow[] = [
   limitRow('Categorias por cardápio', 'maxCategoriesPerMenu'),
   limitRow('Cardápios por restaurante', 'maxMenus'),
   limitRow('Restaurantes por conta', 'maxRestaurants'),
-  featureRow('Pedido pelo WhatsApp', 'allowOrders'),
   featureRow('QR Code para as mesas', 'allowQrCode'),
   featureRow('Cores, letra, logo e capa', 'allowCustomization'),
 ]

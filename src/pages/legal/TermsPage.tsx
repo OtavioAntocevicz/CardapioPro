@@ -30,8 +30,7 @@ export function TermsPage() {
         <p>Podemos tirar do ar conteúdo que descumpra estes termos ou a lei.</p>
         <p>
           O pedido, o pagamento e o atendimento acontecem entre o restaurante e o cliente. O CardápioPro
-          não participa da venda. No pedido pelo WhatsApp, o site só escreve a mensagem: ela vai do cliente
-          direto para o número que você cadastrou, e o pedido só vale quando você confirma.
+          não participa da venda.
         </p>
       </LegalSection>
       <LegalSection title="Planos e limites">
@@ -53,8 +52,7 @@ export function TermsPage() {
           </li>
           <li>
             Sem renovação, há 3 dias de tolerância. Depois disso, a conta volta aos limites do Free: o
-            cardápio e os pratos continuam no ar, mas o visual próprio, o pedido pelo WhatsApp e o QR Code no
-            painel ficam desligados até a renovação.
+            cardápio e os pratos continuam no ar, mas o visual próprio e o QR Code no painel ficam desligados até a renovação.
           </li>
           <li>Mudança de preço é avisada por email antes de valer para a próxima renovação.</li>
         </ul>
