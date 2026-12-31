@@ -4,6 +4,9 @@ export type ThemeFontId = 'rethink' | 'system' | 'dm_sans' | 'playfair' | 'lora'
 /** Foto grande, lista com foto ou só texto. */
 export type ThemeProductLayout = 'cards' | 'list' | 'text'
 
+/** Topo do cardápio: fundo da página, desenho com a cor de destaque ou foto. */
+export type ThemeCover = 'none' | 'color' | 'gradient' | 'check' | 'photo'
+
 /**
  * Visual do cardápio, guardado em `restaurants.theme` (jsonb).
  * O registro pode ter campos de versões antigas; quem salva deve preservá-los.
@@ -17,6 +20,8 @@ export interface RestaurantTheme {
   heading_font_family: ThemeFontId
   header_display: 'name' | 'logo'
   logo_url: string | null
+  header_cover: ThemeCover
+  /** Continua guardada quando a capa é outra, para poder voltar. */
   header_banner_url: string | null
   product_layout: ThemeProductLayout
   show_product_badges: boolean
@@ -33,6 +38,7 @@ export const DEFAULT_RESTAURANT_THEME: RestaurantTheme = {
   heading_font_family: 'rethink',
   header_display: 'name',
   logo_url: null,
+  header_cover: 'none',
   header_banner_url: null,
   product_layout: 'list',
   show_product_badges: true,

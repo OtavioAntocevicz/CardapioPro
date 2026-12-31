@@ -92,7 +92,21 @@
   width: 100%;
   height: 100%;
 }
-.menu-cover::after {
+.cover-color {
+  background: var(--accent);
+}
+.cover-gradient {
+  background: linear-gradient(100deg, var(--accent) 20%, var(--accent-shade));
+}
+/* Toalha xadrez: faixas nas duas direções, mais fortes onde se cruzam. */
+.cover-check {
+  --band: color-mix(in srgb, var(--accent-shade) 50%, transparent);
+  background:
+    repeating-linear-gradient(90deg, var(--band) 0 14px, transparent 14px 28px),
+    repeating-linear-gradient(var(--band) 0 14px, transparent 14px 28px),
+    var(--accent);
+}
+.menu-cover.cover-photo::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -102,6 +116,9 @@
   padding-top: 34px;
 }
 .menu-has-cover .menu-brand {
+  color: var(--accent-fg);
+}
+.menu-cover.cover-photo ~ .menu-top-row .menu-brand {
   color: #fff;
 }
 .menu-has-cover .menu-brand p {

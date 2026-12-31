@@ -52,3 +52,24 @@ describe('resolveMenuTone', () => {
     expect(resolveMenuTone({ ...DEFAULT_RESTAURANT_THEME, accent_color: '#1f5fbf' }).accent).toBe('#ff6a1f')
   })
 })
+
+describe('capa', () => {
+  it('foto salva antes das variações continua no ar', () => {
+    expect(parseRestaurantTheme({ header_banner_url: 'https://x/y.jpg' }).header_cover).toBe('photo')
+    expect(parseRestaurantTheme({}).header_cover).toBe('none')
+    expect(parseRestaurantTheme({ header_cover: 'photo' }).header_cover).toBe('none')
+    expect(parseRestaurantTheme({ header_cover: 'check', header_banner_url: 'https://x/y.jpg' })).toMatchObject({
+      header_cover: 'check',
+      header_banner_url: 'https://x/y.jpg',
+    })
+  })
+
+  it.each(['#ff6a1f', '#c8321f', '#f2b705', '#2f7d4f', '#1f5fbf', '#181715', '#ffffff', '#777777', '#000000'])(
+    'o nome fica legível nas duas cores da capa com %s',
+    (accent_color) => {
+      const tone = resolveMenuTone({ ...DEFAULT_RESTAURANT_THEME, enabled: true, accent_color })
+      expect(contrastRatio(tone.accentFg, tone.accent)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(tone.accentFg, tone.accentShade)).toBeGreaterThanOrEqual(4.5)
+    },
+  )
+})

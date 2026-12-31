@@ -1,6 +1,7 @@
 import {
   DEFAULT_RESTAURANT_THEME,
   type RestaurantTheme,
+  type ThemeCover,
   type ThemeFontId,
   type ThemeProductLayout,
 } from '@/types/theme'
@@ -40,9 +41,10 @@ export function pickContrastTextColor(background: string): string {
   return [INK, '#ffffff'].find((color) => contrastRatio(color, background) >= 4.5) ?? '#000000'
 }
 
-function lighten(hex: string, amount: number): string {
+/** Leva a cor em direção ao branco (255) ou ao preto (0). */
+function shift(hex: string, target: 0 | 255, amount: number): string {
   return `#${channels(hex)
-    .map((c) => Math.round(c + (255 - c) * amount).toString(16).padStart(2, '0'))
+    .map((c) => Math.round(c + (target - c) * amount).toString(16).padStart(2, '0'))
     .join('')}`
 }
 
@@ -69,6 +71,8 @@ const LAYOUTS: Record<string, ThemeProductLayout> = {
   text: 'text',
 }
 
+const COVERS: ThemeCover[] = ['none', 'color', 'gradient', 'check', 'photo']
+
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 
 /** Lê o JSON salvo, trocando o que faltar ou estiver inválido pelo padrão. */
@@ -76,6 +80,9 @@ export function parseRestaurantTheme(raw: unknown): RestaurantTheme {
   const base = DEFAULT_RESTAURANT_THEME
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ...base }
   const o = raw as Record<string, unknown>
+  const banner = text(o.header_banner_url) || null
+  // Antes havia só a foto: quem tem uma continua com ela.
+  const cover = COVERS.find((c) => c === o.header_cover) ?? (banner ? 'photo' : 'none')
   const font = [o.heading_font_family, o.font_family].find(isFont)
   return {
     enabled: Boolean(o.enabled),
@@ -85,7 +92,8 @@ export function parseRestaurantTheme(raw: unknown): RestaurantTheme {
     heading_font_family: font ?? base.heading_font_family,
     header_display: o.header_display === 'logo' ? 'logo' : 'name',
     logo_url: text(o.logo_url) || null,
-    header_banner_url: text(o.header_banner_url) || null,
+    header_cover: cover === 'photo' && !banner ? 'none' : cover,
+    header_banner_url: banner,
     product_layout: LAYOUTS[text(o.product_layout)] ?? base.product_layout,
     show_product_badges: o.show_product_badges === undefined ? true : Boolean(o.show_product_badges),
     social_instagram_url: text(o.social_instagram_url),
@@ -104,25 +112,35 @@ export type MenuTone = {
   text: string
   accent: string
   accentFg: string
+  /** Segunda cor das capas. Afasta-se de `accentFg`, para o nome continuar legível. */
+  accentShade: string
   headingFont: string
+}
+
+function shadeOf(accent: string, fg: string): string {
+  if (fg !== '#ffffff') return shift(accent, 255, 0.4)
+  // Escurecer um quase preto não apareceria.
+  return relativeLuminance(accent) < 0.03 ? shift(accent, 255, 0.25) : shift(accent, 0, 0.35)
 }
 
 export function resolveMenuTone(saved: RestaurantTheme): MenuTone {
   const theme = saved.enabled ? saved : DEFAULT_RESTAURANT_THEME
   const background = theme.background_color
   const dark = relativeLuminance(background) < 0.12
-  const surface = dark ? lighten(background, 0.1) : '#ffffff'
+  const surface = dark ? shift(background, 255, 0.1) : '#ffffff'
   // A cor de texto escolhida em versões antigas só vale onde dá para ler.
   const chosen = theme.text_color
   const legible =
     chosen && contrastRatio(chosen, background) >= 4.5 && contrastRatio(chosen, surface) >= 4.5
+  const accentFg = pickContrastTextColor(theme.accent_color)
   return {
     background,
     onBackground: legible ? chosen : pickContrastTextColor(background),
     surface,
     text: legible ? chosen : dark ? PAPER_TEXT : INK,
     accent: theme.accent_color,
-    accentFg: pickContrastTextColor(theme.accent_color),
+    accentFg,
+    accentShade: shadeOf(theme.accent_color, accentFg),
     headingFont: themeFontStack(theme.heading_font_family),
   }
 }
