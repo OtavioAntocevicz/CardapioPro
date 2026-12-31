@@ -1,4 +1,5 @@
 import type {
+  AdminAccount,
   AdminAuditLog,
   AdminOverview,
   AdminRestaurant,
@@ -38,6 +39,12 @@ export async function fetchAdminRestaurants(): Promise<AdminRestaurant[]> {
   const { data, error } = await getSupabase().rpc('admin_list_restaurants')
   if (error) throw error
   return (data ?? []) as AdminRestaurant[]
+}
+
+export async function fetchAdminAccounts(): Promise<AdminAccount[]> {
+  const { data, error } = await getSupabase().rpc('admin_list_accounts')
+  if (error) throw error
+  return (data ?? []) as AdminAccount[]
 }
 
 export async function setRestaurantPlan(input: {

@@ -65,6 +65,9 @@ const AdminRestaurantsPage = lazy(() =>
 const AdminRestaurantPage = lazy(() =>
   import('@/pages/admin/AdminRestaurantPage').then((m) => ({ default: m.AdminRestaurantPage })),
 )
+const AdminAccountsPage = lazy(() =>
+  import('@/pages/admin/AdminAccountsPage').then((m) => ({ default: m.AdminAccountsPage })),
+)
 const AdminTicketsPage = lazy(() =>
   import('@/pages/admin/AdminTicketsPage').then((m) => ({ default: m.AdminTicketsPage })),
 )
@@ -127,6 +130,7 @@ export function AppRoutes() {
               <Route index element={<AdminOverviewPage />} />
               <Route path="restaurantes" element={<AdminRestaurantsPage />} />
               <Route path="restaurantes/:id" element={<AdminRestaurantPage />} />
+              <Route path="contas" element={<AdminAccountsPage />} />
               <Route path="chamados" element={<AdminTicketsPage />} />
               <Route path="erros" element={<AdminErrorsPage />} />
             </Route>

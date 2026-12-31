@@ -74,6 +74,9 @@ export function AdminRestaurantsPage() {
                   <Link to={`/admin/restaurantes/${r.id}`} className="text-link inline-flex min-h-11 items-center">
                     {r.name}
                   </Link>
+                  <span className="block font-medium text-muted [overflow-wrap:anywhere] md:hidden">
+                    {r.owner_email}
+                  </span>
                 </th>
                 <td className="[overflow-wrap:anywhere] max-md:hidden">{r.owner_email}</td>
                 <td className="tabular-nums max-md:hidden">{r.products_count}</td>

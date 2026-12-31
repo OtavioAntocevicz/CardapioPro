@@ -107,6 +107,22 @@ export interface AdminRestaurant {
   created_at: string
 }
 
+export interface AdminAccount {
+  id: string
+  email: string
+  email_confirmed: boolean
+  is_admin: boolean
+  created_at: string
+  last_sign_in_at: string | null
+  restaurants: {
+    id: string
+    name: string
+    phone: string | null
+    whatsapp: string | null
+    address: string | null
+  }[]
+}
+
 export interface AdminOverview {
   accounts: number
   accounts_without_restaurant: number

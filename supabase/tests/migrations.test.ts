@@ -63,7 +63,8 @@ beforeAll(async () => {
   await db.exec(`
     create role anon; create role authenticated;
     create schema auth; create schema storage;
-    create table auth.users (id uuid primary key, email text);
+    create table auth.users (id uuid primary key, email text, created_at timestamptz default now(),
+      email_confirmed_at timestamptz, last_sign_in_at timestamptz);
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
     create table storage.buckets (id text primary key, name text, public boolean,
@@ -73,7 +74,7 @@ beforeAll(async () => {
     grant usage on schema public, auth, storage to anon, authenticated;
     alter default privileges in schema public grant all on tables to anon, authenticated;
     alter default privileges in schema public grant execute on functions to anon, authenticated;
-    insert into auth.users values
+    insert into auth.users (id, email) values
       ('${OWNER}', 'dono@x'), ('${OTHER}', 'outro@x'), ('${ADMIN}', 'admin@x'), ('${LEGACY}', 'antigo@x');
   `)
   await db.exec(migrations[0])
@@ -337,6 +338,7 @@ describe('administração', () => {
     for (const sql of [
       'select * from public.admin_list_restaurants()',
       'select public.admin_overview()',
+      'select * from public.admin_list_accounts()',
       `select public.admin_transfer_restaurant('${r.id}', 'outro@x')`,
     ]) {
       await expect(rows(sql)).rejects.toThrow(/forbidden/)
@@ -351,6 +353,21 @@ describe('administração', () => {
     ])
     const [{ o }] = await rows<{ o: unknown }>('select public.admin_overview() o')
     expect(o).toMatchObject({ accounts: 3, accounts_without_restaurant: 1, open_tickets: 0 })
+  })
+
+  it('admin vê o contato do dono e as contas sem restaurante', async () => {
+    const r = await newRestaurant()
+    await as('postgres')
+    await db.exec(`update public.restaurants set whatsapp = '11999999999' where id = '${r.id}'`)
+    await as('authenticated', ADMIN)
+    const accounts = await rows<{ email: string }>('select * from public.admin_list_accounts()')
+    expect(accounts.find((a) => a.email === 'dono@x')).toMatchObject({
+      is_admin: false,
+      email_confirmed: false,
+      restaurants: [{ id: r.id, name: 'Boteco', whatsapp: '11999999999', phone: null }],
+    })
+    expect(accounts.find((a) => a.email === 'outro@x')).toMatchObject({ restaurants: [] })
+    expect(accounts.find((a) => a.email === 'admin@x')).toMatchObject({ is_admin: true })
   })
 
   it('admin não cria restaurante', async () => {

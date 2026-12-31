@@ -4,15 +4,15 @@ import { Input } from '@/components/ui/Field'
 import { Segmented } from '@/components/ui/Segmented'
 import { PageError, PageLoading } from '@/components/ui/PageState'
 import { PLAN_MARKETING, PLAN_ORDER } from '@/data/plans'
-import { fetchAdminRestaurants, fetchAuditLogs, setRestaurantPlan, transferRestaurant } from '@/services/admin'
+import { fetchAdminAccounts, fetchAdminRestaurants, fetchAuditLogs, setRestaurantPlan, transferRestaurant } from '@/services/admin'
 import { showToast } from '@/store/toastStore'
 import type { AdminRestaurant, Plan, SubscriptionStatus } from '@/types/database'
 import { addMonths, endOfDayIso, formatDate, formatDateTime, toDateInput } from '@/utils/date'
 import { errorMessage } from '@/utils/errors'
-import { whatsappUrl } from '@/utils/phone'
+import { formatPhone, whatsappUrl } from '@/utils/phone'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, MessageCircle } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { auditText, planSituation, SITUATION_TAG, STATUS_OPTIONS } from './planStatus'
 
@@ -54,8 +54,7 @@ function RestaurantDetail({ restaurant: r }: { restaurant: AdminRestaurant }) {
           <div className="min-w-0">
             <h1 className="text-[34px] [overflow-wrap:anywhere]">{r.name}</h1>
             <p className="text-muted [overflow-wrap:anywhere]">
-              {r.owner_email}
-              {r.owner_is_admin ? ' (administrador)' : ''}
+              Desde {formatDate(r.created_at)}
             </p>
           </div>
         </div>
@@ -72,6 +71,8 @@ function RestaurantDetail({ restaurant: r }: { restaurant: AdminRestaurant }) {
           ) : null}
         </div>
       </header>
+
+      <OwnerCard restaurant={r} />
 
       <PlanForm key={`${r.plan}-${r.subscription_status}-${r.current_period_end}`} restaurant={r} />
 
@@ -93,7 +94,7 @@ function RestaurantDetail({ restaurant: r }: { restaurant: AdminRestaurant }) {
           ))}
         </ul>
         <p className="mt-4 border-t border-line pt-4 text-muted">
-          Cadastrado em {formatDate(r.created_at)}. Tem {r.menus_count} {r.menus_count === 1 ? 'cardápio' : 'cardápios'},{' '}
+          Tem {r.menus_count} {r.menus_count === 1 ? 'cardápio' : 'cardápios'},{' '}
           {r.categories_count} {r.categories_count === 1 ? 'categoria' : 'categorias'} e {r.products_count}{' '}
           {r.products_count === 1 ? 'prato' : 'pratos'}.
         </p>
@@ -101,6 +102,49 @@ function RestaurantDetail({ restaurant: r }: { restaurant: AdminRestaurant }) {
 
       <TransferForm restaurant={r} />
     </div>
+  )
+}
+
+function OwnerCard({ restaurant: r }: { restaurant: AdminRestaurant }) {
+  const query = useQuery({ queryKey: ['admin-accounts'], queryFn: fetchAdminAccounts })
+  const owner = query.data?.find((a) => a.restaurants.some((x) => x.id === r.id))
+  const contact = owner?.restaurants.find((x) => x.id === r.id)
+
+  const rows: [string, ReactNode][] = [
+    [
+      'Email',
+      <a href={`mailto:${r.owner_email}`} className="text-link inline-flex min-h-11 items-center">
+        {r.owner_email}
+      </a>,
+    ],
+  ]
+  if (owner && contact) {
+    rows.push(
+      ['WhatsApp', contact.whatsapp ? formatPhone(contact.whatsapp) : 'Não informado'],
+      ['Telefone', contact.phone ? formatPhone(contact.phone) : 'Não informado'],
+      ['Endereço', contact.address || 'Não informado'],
+      ['Conta criada em', formatDate(owner.created_at)],
+      ['Último acesso', owner.last_sign_in_at ? formatDateTime(owner.last_sign_in_at) : 'Nunca entrou'],
+    )
+  }
+
+  return (
+    <section className="card">
+      <h2 className="flex flex-wrap items-center gap-2.5">
+        Dono
+        {r.owner_is_admin ? <span className="tag">Administrador</span> : null}
+        {owner && !owner.email_confirmed ? <span className="tag">Email não confirmado</span> : null}
+      </h2>
+      <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-muted">{label}</dt>
+            <dd className="flex min-h-11 items-center font-bold tabular-nums [overflow-wrap:anywhere]">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {query.isError ? <PageError error={query.error} onRetry={() => void query.refetch()} /> : null}
+    </section>
   )
 }
 
@@ -209,6 +253,7 @@ function TransferForm({ restaurant: r }: { restaurant: AdminRestaurant }) {
       setEmail('')
       showToast('Restaurante transferido')
       return Promise.all([
+        qc.invalidateQueries({ queryKey: ['admin-accounts'] }),
         qc.invalidateQueries({ queryKey: ['admin-restaurants'] }),
         qc.invalidateQueries({ queryKey: ['admin-audit'] }),
       ])
