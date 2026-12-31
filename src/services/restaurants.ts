@@ -1,9 +1,8 @@
-import { ORDERS_AVAILABLE } from '@/config/planLimits'
-import type { PublicRestaurant, Restaurant, RestaurantContact } from '@/types/database'
+import type { Restaurant, RestaurantContact } from '@/types/database'
 import type { RestaurantTheme } from '@/types/theme'
 import { parseRestaurantTheme } from '@/utils/menuTheme'
 import { removeImages, uploadImage } from './storage'
-import { getSupabase, getSupabasePublic } from './supabase'
+import { getSupabase } from './supabase'
 
 export async function fetchMyRestaurant(): Promise<Restaurant | null> {
   const { data: userData, error: userError } = await getSupabase().auth.getUser()
@@ -21,14 +20,6 @@ export async function fetchMyRestaurant(): Promise<Restaurant | null> {
 
   if (error) throw error
   return (data as Restaurant | undefined) ?? null
-}
-
-/** Só os dados públicos. Visual e pedidos vêm desligados quando o plano pago venceu. */
-export async function fetchRestaurantBySlug(slug: string): Promise<PublicRestaurant | null> {
-  const { data, error } = await getSupabasePublic().rpc('public_restaurant', { p_slug: slug })
-  if (error) throw error
-  const restaurant = data as PublicRestaurant | null
-  return restaurant && { ...restaurant, orders_enabled: restaurant.orders_enabled && ORDERS_AVAILABLE }
 }
 
 /** Limite do plano, plano herdado e cardápio "Principal" são resolvidos no banco. */

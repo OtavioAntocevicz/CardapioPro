@@ -5,6 +5,7 @@ import { formatPrice } from '@/utils/format'
 import type { OpenStatus } from '@/utils/openingHours'
 import { ORDER_TYPES, orderMessage, orderTotal, PAYMENT_METHODS, type OrderDetails } from '@/utils/order'
 import { whatsappUrl } from '@/utils/phone'
+import { smallPhoto } from '@/utils/photo'
 import { MessageCircle } from 'lucide-react'
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 
@@ -144,7 +145,7 @@ export function useOrder({ restaurant, products, cart, status, preview }: UseOrd
             const photo = photos.get(l.id)
             return (
               <li key={l.id} className="menu-line">
-                {photo ? <img src={photo} alt="" /> : null}
+                {photo ? <img src={smallPhoto(photo)} alt="" /> : null}
                 <div>
                   <strong>{l.name}</strong>
                   <span className="tabular-nums">{formatPrice(orderTotal([l]))}</span>

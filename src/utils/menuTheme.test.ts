@@ -73,3 +73,27 @@ describe('capa', () => {
     },
   )
 })
+
+describe('bloco dos pratos', () => {
+  const theme = (patch: object) => ({ ...DEFAULT_RESTAURANT_THEME, enabled: true, ...patch })
+
+  it('não muda quando o fundo muda', () => {
+    for (const background_color of ['#924f4f', '#884949', '#000000'])
+      expect(resolveMenuTone(theme({ background_color })).surface).toBe('#ffffff')
+  })
+
+  it('visual salvo antes da cor própria continua igual', () => {
+    expect(parseRestaurantTheme({ background_color: '#924f4f' }).surface_color).toBe('#ffffff')
+    expect(parseRestaurantTheme({ background_color: '#181715' }).surface_color).toBe('#2f2e2c')
+    expect(parseRestaurantTheme({ background_color: '#181715', surface_color: '#fbeee4' }).surface_color).toBe('#fbeee4')
+  })
+
+  it.each(['#ffffff', '#2f2e2c', '#924f4f', '#777777', '#f2b705', '#1f5fbf', '#8b8b8b', '#000000'])(
+    'texto e descrição legíveis no bloco %s',
+    (surface_color) => {
+      const tone = resolveMenuTone(theme({ surface_color }))
+      expect(contrastRatio(tone.text, surface_color)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(tone.muted, surface_color)).toBeGreaterThanOrEqual(4.5)
+    },
+  )
+})

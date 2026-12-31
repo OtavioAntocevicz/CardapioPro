@@ -1,13 +1,12 @@
 import type { Menu } from '@/types/database'
 import { fetchProducts } from './products'
 import { removeImages } from './storage'
-import { getSupabase, getSupabasePublic } from './supabase'
+import { getSupabase } from './supabase'
 
 export async function fetchMenus(
   restaurantId: string,
-  opts?: { asPublicVisitor?: boolean },
 ): Promise<Menu[]> {
-  const supabase = opts?.asPublicVisitor ? getSupabasePublic() : getSupabase()
+  const supabase = getSupabase()
   const { data, error } = await supabase
     .from('menus')
     .select('*')

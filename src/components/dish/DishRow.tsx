@@ -1,5 +1,6 @@
 import { PriceInput } from '@/components/dish/PriceInput'
 import { Switch } from '@/components/ui/Switch'
+import { smallPhoto } from '@/utils/photo'
 import { Pencil, Utensils } from 'lucide-react'
 
 type DishRowProps = {
@@ -16,7 +17,7 @@ export function DishRow({ dish, detail, onEdit, onPreviewPrice, onPrice, onAvail
   return (
     <article className={`dish ${dish.is_available ? '' : 'dish-off'}`}>
       {dish.image_url ? (
-        <img className="dish-photo" src={dish.image_url} alt="" loading="lazy" />
+        <img className="dish-photo" src={smallPhoto(dish.image_url)} alt="" loading="lazy" />
       ) : (
         <span className="dish-photo">
           <Utensils size={22} aria-hidden />

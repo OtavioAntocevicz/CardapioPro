@@ -1,6 +1,5 @@
 /* Cardápio que o cliente abre. As cores vêm do restaurante, por variáveis definidas em MenuView. */
 .menu {
-  --muted: color-mix(in srgb, var(--text) 74%, var(--surface));
   --soft: color-mix(in srgb, var(--text) 8%, var(--surface));
   container-type: inline-size;
   position: relative;

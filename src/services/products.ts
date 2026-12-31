@@ -1,13 +1,12 @@
 import type { Product, ProductInsert, ProductUpdate } from '@/types/database'
-import { removeImages, uploadImage } from './storage'
-import { getSupabase, getSupabasePublic } from './supabase'
+import { removeImages, uploadPhoto } from './storage'
+import { getSupabase } from './supabase'
 
 export async function fetchProducts(
   restaurantId: string,
   menuId?: string,
-  opts?: { asPublicVisitor?: boolean },
 ): Promise<Product[]> {
-  const supabase = opts?.asPublicVisitor ? getSupabasePublic() : getSupabase()
+  const supabase = getSupabase()
   let query = supabase
     .from('products')
     .select('*')
@@ -24,7 +23,7 @@ export async function fetchProducts(
 }
 
 export function uploadProductImage(restaurantId: string, file: File): Promise<string> {
-  return uploadImage(restaurantId, file, { maxSize: 1200 })
+  return uploadPhoto(restaurantId, file)
 }
 
 export async function createProduct(row: ProductInsert): Promise<Product> {

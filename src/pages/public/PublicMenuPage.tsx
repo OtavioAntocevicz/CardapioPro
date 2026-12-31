@@ -2,10 +2,7 @@ import { MenuView } from '@/components/menu/MenuView'
 import { menuSections } from '@/components/menu/sections'
 import { Logo } from '@/components/Logo'
 import { Spinner } from '@/components/ui/Spinner'
-import { fetchCategories } from '@/services/categories'
-import { fetchMenus } from '@/services/menus'
-import { fetchProducts } from '@/services/products'
-import { fetchRestaurantBySlug } from '@/services/restaurants'
+import { fetchPublicMenu } from '@/services/publicMenu'
 import { parseRestaurantTheme } from '@/utils/menuTheme'
 import { parseOpeningHours } from '@/utils/openingHours'
 import { useQuery } from '@tanstack/react-query'
@@ -18,36 +15,12 @@ export function PublicMenuPage() {
   const [searchParams] = useSearchParams()
   const isPreview = searchParams.get('preview') === '1'
 
-  const restaurantQuery = useQuery({
-    queryKey: ['public-restaurant', slug],
-    queryFn: () => fetchRestaurantBySlug(slug),
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['public-menu', slug],
+    queryFn: () => fetchPublicMenu(slug),
   })
-  const restaurant = restaurantQuery.data
-  const restaurantId = restaurant?.id
-
-  const menusQuery = useQuery({
-    queryKey: ['public-menus', restaurantId],
-    queryFn: () => fetchMenus(restaurantId!, { asPublicVisitor: true }),
-    enabled: Boolean(restaurantId),
-  })
-  const activeMenuId = menusQuery.data?.find((m) => m.is_active)?.id
-  const enabled = Boolean(restaurantId && activeMenuId)
-
-  const categoriesQuery = useQuery({
-    queryKey: ['public-categories', restaurantId, activeMenuId],
-    queryFn: () => fetchCategories(restaurantId!, activeMenuId, { asPublicVisitor: true }),
-    enabled,
-  })
-  const productsQuery = useQuery({
-    queryKey: ['public-products', restaurantId, activeMenuId],
-    queryFn: () => fetchProducts(restaurantId!, activeMenuId, { asPublicVisitor: true }),
-    enabled,
-  })
-
-  const sections = useMemo(
-    () => menuSections(categoriesQuery.data ?? [], productsQuery.data ?? []),
-    [categoriesQuery.data, productsQuery.data],
-  )
+  const restaurant = data?.restaurant
+  const sections = useMemo(() => (data ? menuSections(data.categories, data.products) : []), [data])
   const theme = useMemo(() => parseRestaurantTheme(restaurant?.theme), [restaurant?.theme])
   const hours = useMemo(() => parseOpeningHours(restaurant?.opening_hours), [restaurant?.opening_hours])
 
@@ -61,8 +34,7 @@ export function PublicMenuPage() {
     }
   }, [restaurantName])
 
-  const queries = [menusQuery, categoriesQuery, productsQuery]
-  if (restaurantQuery.isLoading || (restaurant && queries.some((q) => q.isLoading))) {
+  if (isLoading) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
         <Spinner />
@@ -76,7 +48,7 @@ export function PublicMenuPage() {
         <Logo />
         <h1 className="text-5xl">Cardápio não encontrado</h1>
         <p className="text-lg text-muted">
-          {restaurantQuery.isError
+          {isError
             ? 'Não deu para abrir agora. Verifique sua internet e recarregue a página.'
             : 'Confira o link ou peça um novo ao restaurante.'}
         </p>
@@ -105,11 +77,6 @@ export function PublicMenuPage() {
           theme={theme}
           sections={sections}
           cartKey={slug}
-          empty={
-            queries.some((q) => q.isError)
-              ? 'Não deu para carregar os pratos. Verifique sua internet e recarregue a página.'
-              : undefined
-          }
         />
       </div>
     </div>

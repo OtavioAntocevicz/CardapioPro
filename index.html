@@ -2,12 +2,19 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Lora:ital,wght@0,400..700;1,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Poppins:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <script>
+      // Cardápio do cliente: pede os dados já, sem esperar o site carregar (services/publicMenu.ts).
+      ;(function () {
+        var slug = (location.pathname.match(/^\/m\/([^/]+)\/?$/) || [])[1]
+        if (!slug) return
+        var response = fetch(
+          '%VITE_SUPABASE_URL%/rest/v1/rpc/public_menu?p_slug=' + slug + '&apikey=%VITE_SUPABASE_ANON_KEY%',
+        )
+        // A falha é tratada por quem usa o pedido.
+        response.catch(function () {})
+        window.earlyMenu = { slug: decodeURIComponent(slug), response: response }
+      })()
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

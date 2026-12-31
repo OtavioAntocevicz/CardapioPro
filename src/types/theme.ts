@@ -14,6 +14,8 @@ export type ThemeCover = 'none' | 'color' | 'gradient' | 'check' | 'photo'
 export interface RestaurantTheme {
   enabled: boolean
   background_color: string
+  /** Bloco onde ficam os pratos, a busca e as janelas. */
+  surface_color: string
   /** Vazio: a cor do texto é escolhida pelo contraste. */
   text_color: string
   accent_color: string
@@ -33,6 +35,7 @@ export interface RestaurantTheme {
 export const DEFAULT_RESTAURANT_THEME: RestaurantTheme = {
   enabled: false,
   background_color: '#f1efec',
+  surface_color: '#ffffff',
   text_color: '',
   accent_color: '#ff6a1f',
   heading_font_family: 'rethink',
