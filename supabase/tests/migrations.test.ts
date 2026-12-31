@@ -65,7 +65,12 @@ beforeAll(async () => {
     create role anon; create role authenticated;
     create schema auth; create schema storage;
     create table auth.users (id uuid primary key, email text, created_at timestamptz default now(),
-      email_confirmed_at timestamptz, last_sign_in_at timestamptz);
+      email_confirmed_at timestamptz, last_sign_in_at timestamptz, raw_user_meta_data jsonb);
+    create table auth.sessions (user_id uuid references auth.users (id) on delete cascade,
+      created_at timestamptz default now(), refreshed_at timestamp);
+    create table auth.mfa_factors (user_id uuid references auth.users (id) on delete cascade, status text);
+    create function auth.jwt() returns jsonb language sql stable
+      as $$ select nullif(current_setting('request.jwt', true), '')::jsonb $$;
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
     create table storage.buckets (id text primary key, name text, public boolean,
@@ -375,6 +380,9 @@ describe('administração', () => {
       'select public.admin_overview()',
       'select * from public.admin_list_accounts()',
       'select public.admin_space()',
+      'select public.admin_activity()',
+      'select public.admin_unused_files()',
+      `select public.admin_delete_account('${OTHER}')`,
       `select public.admin_transfer_restaurant('${r.id}', 'outro@x')`,
     ]) {
       await expect(rows(sql)).rejects.toThrow(/forbidden/)
@@ -422,6 +430,7 @@ describe('administração', () => {
     `)
     await as('authenticated', ADMIN)
     const [{ s }] = await rows<{ s: Record<string, unknown> }>('select public.admin_space() s')
+    const [{ unused }] = await rows<{ unused: string[] }>('select public.admin_unused_files() unused')
     await as('postgres')
     await db.exec('delete from storage.objects')
     expect(s).toMatchObject({
@@ -431,8 +440,112 @@ describe('administração', () => {
       unused_count: 2,
       restaurants: [{ id: r.id, name: 'Boteco', bytes: 5000, files: 5 }],
     })
+    expect(unused.sort()).toEqual([`${r.id}/trocada-g.jpg`, 'apagado/b.jpg'].sort())
     expect(s.database_bytes).toBeGreaterThan(0)
     expect(s.tables).toContainEqual({ name: 'products', bytes: expect.any(Number) })
+  })
+
+  it('depois de ativar o autenticador, administrar exige um código das últimas 48 horas', async () => {
+    const session = (...amr: { method: string; hoursAgo: number }[]) =>
+      db.exec(
+        `select set_config('request.jwt', '${JSON.stringify({
+          amr: amr.map((a) => ({ method: a.method, timestamp: Math.floor(Date.now() / 1000 - a.hoursAgo * 3600) })),
+        })}', false)`,
+      )
+    const ok = async () => (await rows<{ ok: boolean }>('select public.admin_session_ok() ok'))[0].ok
+    await as('authenticated', ADMIN)
+    expect(await ok()).toBe(true)
+
+    await as('postgres')
+    await db.exec(`insert into auth.mfa_factors values ('${ADMIN}', 'verified')`)
+    try {
+      await as('authenticated', ADMIN)
+      await session({ method: 'password', hoursAgo: 0 })
+      expect(await ok()).toBe(false)
+      await expect(rows('select public.admin_overview()')).rejects.toThrow(/mfa required/)
+      expect(await rows('select id from public.restaurants')).toEqual([])
+      // Continua sendo administrador: não pode virar cliente por não ter digitado o código.
+      await expect(newRestaurant('do-admin')).rejects.toThrow(/platform admin/)
+
+      await session({ method: 'totp', hoursAgo: 47 }, { method: 'password', hoursAgo: 90 })
+      expect(await ok()).toBe(true)
+      expect(await rows('select id from public.restaurants')).not.toEqual([])
+      await session({ method: 'totp', hoursAgo: 49 })
+      expect(await ok()).toBe(false)
+
+      await as('authenticated', OWNER)
+      await session({ method: 'totp', hoursAgo: 1 })
+      expect(await ok()).toBe(false)
+    } finally {
+      await as('postgres')
+      await db.exec(`delete from auth.mfa_factors; select set_config('request.jwt', '', false)`)
+    }
+  })
+
+  it('nenhuma regra de acesso de administrador ignora o autenticador', async () => {
+    await as('postgres')
+    expect(
+      await rows(`select policyname from pg_policies
+        where coalesce(qual, '') || coalesce(with_check, '') ~ 'platform_admin' order by 1`),
+    ).toEqual([])
+  })
+
+  it('conta os acessos ao cardápio sem dar leitura a visitantes', async () => {
+    const r = await newRestaurant()
+    await as('anon')
+    for (const slug of ['boteco', 'boteco', 'nao-existe']) await db.exec(`select public.count_menu_visit('${slug}')`)
+    await expect(rows('select * from public.menu_visits')).rejects.toThrow(/permission denied/)
+    await as('postgres')
+    await db.exec(`insert into public.menu_visits values
+      ('${r.id}', current_date - 10, 5), ('${r.id}', current_date - 60, 7), ('${r.id}', current_date - 500, 9)`)
+    await as('anon')
+    await db.exec(`select public.count_menu_visit('boteco')`)
+    await as('authenticated', ADMIN)
+    const [{ a }] = await rows<{ a: { restaurants: { id: string }[] } }>('select public.admin_activity() a')
+    expect(a.restaurants.find((x) => x.id === r.id)).toEqual({
+      id: r.id,
+      owner_id: OWNER,
+      visits_today: 3,
+      visits_30_days: 8,
+    })
+    await as('postgres')
+    expect(await rows(`select day from public.menu_visits where restaurant_id = '${r.id}'`)).toHaveLength(3)
+  })
+
+  it('última entrada considera a sessão renovada, e só passa telefone válido', async () => {
+    await as('postgres')
+    await db.exec(`
+      update auth.users set last_sign_in_at = '2026-01-01', raw_user_meta_data = '{"whatsapp": "11988887777"}' where id = '${OWNER}';
+      update auth.users set last_sign_in_at = '2026-02-01', raw_user_meta_data = '{"whatsapp": "1/../evil"}' where id = '${OTHER}';
+      insert into auth.sessions values ('${OWNER}', '2026-01-01', '2026-06-10 12:00');
+    `)
+    await as('authenticated', ADMIN)
+    type Account = { id: string; whatsapp: string | null; last_seen_at: string | null }
+    const [{ a }] = await rows<{ a: { accounts: Account[] } }>('select public.admin_activity() a')
+    const find = (id: string) => a.accounts.find((x) => x.id === id)!
+    expect(find(OWNER).whatsapp).toBe('11988887777')
+    expect(new Date(find(OWNER).last_seen_at!).toISOString()).toBe('2026-06-10T12:00:00.000Z')
+    expect(find(OTHER).whatsapp).toBeNull()
+    expect(new Date(find(OTHER).last_seen_at!).toISOString()).toBe('2026-02-01T00:00:00.000Z')
+  })
+
+  it('exclui a conta com tudo dela, menos a de administrador', async () => {
+    const CLIENT = '55555555-5555-5555-5555-555555555555'
+    await as('postgres')
+    await db.exec(`insert into auth.users (id, email) values ('${CLIENT}', 'sai@x')`)
+    await as('authenticated', CLIENT)
+    const r = await newRestaurant('de-saida')
+    await as('postgres')
+    await db.exec(`insert into storage.objects (bucket_id, name) values ('product-images', '${r.id}/a-g.jpg')`)
+    await as('authenticated', ADMIN)
+    await expect(rows(`select public.admin_delete_account('${ADMIN}')`)).rejects.toThrow(/platform admin/)
+    expect(await rows(`select public.admin_delete_account('${CLIENT}') files`)).toEqual([
+      { files: [`${r.id}/a-g.jpg`] },
+    ])
+    await expect(rows(`select public.admin_delete_account('${CLIENT}')`)).rejects.toThrow(/account not found/)
+    await as('postgres')
+    await db.exec('delete from storage.objects')
+    expect(await rows(`select id from public.restaurants where slug = 'de-saida'`)).toEqual([])
   })
 
   it('admin não cria restaurante', async () => {
