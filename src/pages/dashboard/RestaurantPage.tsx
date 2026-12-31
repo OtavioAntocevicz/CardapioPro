@@ -200,16 +200,15 @@ export function RestaurantPage() {
           </section>
         </div>
       </div>
-      {dirty ? (
-        <SaveBar
-          saving={mutation.isPending}
-          onSave={save}
-          onDiscard={() => {
-            setForm(saved)
-            setErrors({})
-          }}
-        />
-      ) : null}
+      <SaveBar
+        dirty={dirty}
+        saving={mutation.isPending}
+        onSave={save}
+        onDiscard={() => {
+          setForm(saved)
+          setErrors({})
+        }}
+      />
     </>
   )
 }
