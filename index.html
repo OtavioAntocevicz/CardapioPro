@@ -11,26 +11,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b563d" />
+    <meta name="theme-color" content="#f1efec" />
     <meta
       name="description"
-      content="CardápioPro — cardápio digital para restaurantes. Rápido, responsivo e fácil de gerenciar."
+      content="Cardápio digital para restaurantes: mude o preço no painel e o cliente vê na hora, no celular."
     />
     <title>CardápioPro</title>
-    <script>
-      (function () {
-        try {
-          var raw = localStorage.getItem('cardapiopro-theme')
-          if (!raw) return
-          var data = JSON.parse(raw)
-          var t = (data && data.state && data.state.theme) || 'system'
-          var dark =
-            t === 'dark' ||
-            (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-          if (dark) document.documentElement.classList.add('dark')
-        } catch (e) {}
-      })()
-    </script>
   </head>
   <body>
     <div id="root"></div>

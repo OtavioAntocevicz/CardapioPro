@@ -1,6 +1,6 @@
 import { daysToExpire, GRACE_DAYS } from '@/config/planLimits'
 import { PLAN_MARKETING } from '@/data/plans'
-import type { AdminRestaurant } from '@/types/database'
+import type { AdminAuditLog, AdminRestaurant, Plan, SubscriptionStatus } from '@/types/database'
 import { formatDate } from '@/utils/date'
 
 export type PlanSituation = {
@@ -31,10 +31,31 @@ export function isPaying(r: AdminRestaurant): boolean {
   return r.effective_plan === 'pro' && r.subscription_status === 'active' && r.current_period_end !== null
 }
 
-export const SITUATION_CLASS: Record<PlanSituation['id'], string> = {
-  free: 'text-slate-600 dark:text-slate-400',
-  ok: 'text-emerald-700 dark:text-emerald-300',
-  courtesy: 'text-slate-700 dark:text-slate-300',
-  expiring: 'text-amber-800 dark:text-amber-300',
-  expired: 'text-red-700 dark:text-red-300',
+export const SITUATION_TAG: Record<PlanSituation['id'], string> = {
+  free: '',
+  ok: 'tag-ink',
+  courtesy: '',
+  expiring: 'tag-warm',
+  expired: 'bg-danger text-white',
+}
+
+export const STATUS_OPTIONS: { id: SubscriptionStatus; label: string; hint: string }[] = [
+  { id: 'active', label: 'Pago', hint: `Vale até o vencimento, mais ${GRACE_DAYS} dias de tolerância.` },
+  { id: 'trialing', label: 'Em teste', hint: 'Igual ao pago, mas não entra na receita.' },
+  { id: 'manual', label: 'Cortesia', hint: 'Sem data de vencimento.' },
+  { id: 'paused', label: 'Pausado', hint: 'Fica com os limites do Free até você reativar.' },
+  { id: 'canceled', label: 'Cancelado', hint: 'Vale até a data já paga e depois volta ao Free.' },
+]
+
+const describePlan = (plan: Plan | null, status: SubscriptionStatus | null) => {
+  if (!plan) return 'sem registro'
+  if (plan === 'free') return 'Free'
+  const label = STATUS_OPTIONS.find((o) => o.id === (status ?? 'manual'))?.label ?? status
+  return `${PLAN_MARKETING[plan].name} (${label?.toLowerCase()})`
+}
+
+export function auditText(log: AdminAuditLog): string {
+  if (log.action === 'transfer') return 'Restaurante transferido para outra conta'
+  const until = log.new_period_end ? `, até ${formatDate(log.new_period_end)}` : ''
+  return `De ${describePlan(log.old_plan, log.old_status)} para ${describePlan(log.new_plan, log.new_status)}${until}`
 }

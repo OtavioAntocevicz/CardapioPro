@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
+import { Input } from '@/components/ui/Field'
 import { RESET_PASSWORD_PATH } from '@/config/routes'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { getSupabase } from '@/services/supabase'
@@ -43,11 +43,11 @@ export function ForgotPasswordPage() {
       }
     >
       {sentTo ? (
-        <Button type="button" variant="secondary" onClick={() => setSentTo(null)}>
+        <Button type="button" variant="quiet" onClick={() => setSentTo(null)}>
           Usar outro email
         </Button>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="grid gap-[18px]">
           <Input
             type="email"
             name="email"
@@ -58,22 +58,18 @@ export function ForgotPasswordPage() {
             onChange={(e) => setEmail(e.target.value)}
           />
           {error ? (
-            <p
-              role="alert"
-              className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300"
-            >
+            <p role="alert" className="field-error">
               {error}
             </p>
           ) : null}
-          <Button type="submit" className="w-full py-3 text-base" loading={loading}>
+          <Button type="submit" size="xl" loading={loading}>
             Enviar link
           </Button>
         </form>
       )}
-      <p className="mt-6 text-sm">
-        <Link
+      <p className="mt-[18px] flex flex-wrap gap-2"><Link
           to="/login"
-          className="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+          className="btn btn-quiet"
         >
           Voltar para entrar
         </Link>

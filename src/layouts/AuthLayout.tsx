@@ -1,42 +1,31 @@
+import feijoada from '@/assets/dishes/feijoada-grande.webp'
 import { Logo } from '@/components/Logo'
-import { ThemeToggle } from '@/components/ThemeToggle'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
-export function AuthLayout({
-  title,
-  subtitle,
-  children,
-}: {
-  title: string
-  subtitle: string
-  children: ReactNode
-}) {
+type AuthLayoutProps = { title: string; subtitle: string; children: ReactNode }
+
+export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-white lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] dark:bg-slate-950">
-      <div className="tile-wall flex flex-col justify-between px-5 py-5 lg:p-10">
-        <div className="flex items-center justify-between">
-          <Link to="/" className="rounded-lg focus-visible:outline-2 focus-visible:outline-mustard-400">
-            <Logo onTile />
-          </Link>
-          <div className="lg:hidden">
-            <ThemeToggle />
-          </div>
-        </div>
-        <p className="hidden font-display text-5xl font-extrabold leading-none tracking-tight text-white lg:block xl:text-6xl">
-          Mudou o preço?
-          <br />O cardápio já sabe.
-        </p>
-      </div>
-      <div className="flex flex-1 flex-col px-5 py-10 lg:p-10">
-        <div className="hidden self-end lg:block">
-          <ThemeToggle />
-        </div>
-        <main className="mx-auto w-full max-w-sm lg:my-auto">
-          <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white">{title}</h1>
-          <p className="mt-2 text-slate-600 dark:text-slate-400">{subtitle}</p>
-          <div className="mt-8">{children}</div>
+    <div className="wrap flex min-h-dvh flex-col">
+      <header className="flex min-h-[88px] items-center px-2">
+        <Link to="/" className="rounded-full">
+          <Logo />
+        </Link>
+      </header>
+      <div className="grid flex-1 gap-3 lg:grid-cols-2">
+        <main className="flex flex-col justify-center rounded-[28px] bg-white p-[clamp(24px,5vw,64px)] sm:rounded-[40px]">
+          <h1>{title}</h1>
+          <p className="mb-[26px] mt-2.5 text-muted">{subtitle}</p>
+          {children}
         </main>
+        <div className="relative hidden overflow-hidden rounded-[40px] text-white lg:block">
+          <img src={feijoada} alt="" className="absolute inset-0 size-full object-cover" />
+          <div className="absolute inset-0 bg-linear-to-b from-black/0 from-25% to-black/85" />
+          <p className="absolute inset-x-10 bottom-10 text-[40px] font-extrabold leading-[1.06] tracking-[-0.03em]">
+            Acabou a feijoada? Um toque e ela sai do cardápio.
+          </p>
+        </div>
       </div>
     </div>
   )

@@ -82,6 +82,18 @@ export async function fetchAuditLogs(restaurantId: string): Promise<AdminAuditLo
   return (data ?? []) as AdminAuditLog[]
 }
 
+/** Últimas mudanças de plano, em todos os restaurantes. */
+export async function fetchRecentPlanChanges(): Promise<AdminAuditLog[]> {
+  const { data, error } = await getSupabase()
+    .from('admin_audit_logs')
+    .select('*')
+    .neq('action', 'transfer')
+    .order('created_at', { ascending: false })
+    .limit(5)
+  if (error) throw error
+  return (data ?? []) as AdminAuditLog[]
+}
+
 export async function fetchClientErrors(): Promise<ClientError[]> {
   const { data, error } = await getSupabase()
     .from('client_errors')

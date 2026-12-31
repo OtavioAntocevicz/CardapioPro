@@ -9,15 +9,15 @@ export function AreaRoute({ area }: { area: 'client' | 'admin' }) {
 
   if (isError) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
-        <p>Não foi possível carregar sua conta. Verifique sua conexão.</p>
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
+        <p>Não deu para carregar sua conta. Verifique sua internet.</p>
         <Button onClick={() => void refetch()}>Tentar de novo</Button>
       </div>
     )
   }
   if (isAdmin === undefined) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-dvh items-center justify-center">
         <Spinner />
       </div>
     )

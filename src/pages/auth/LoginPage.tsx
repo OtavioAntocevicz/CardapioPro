@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
+import { Input } from '@/components/ui/Field'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { getSupabase } from '@/services/supabase'
 import { useAuthStore } from '@/store/authStore'
@@ -40,8 +40,8 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Entrar" subtitle="Acesse o seu painel.">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <AuthLayout title="Entrar" subtitle="Seu cardápio está do jeito que você deixou.">
+        <form onSubmit={handleSubmit} className="grid gap-[18px]">
           <Input
             type="email"
             name="email"
@@ -60,28 +60,24 @@ export function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <Link
-            to="/recuperar-senha"
-            className="-mt-2 self-start py-1 text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
-          >
-            Esqueci minha senha
-          </Link>
           {error ? (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
+            <p role="alert" className="field-error">
               {error}
             </p>
           ) : null}
-          <Button type="submit" className="w-full py-3 text-base" loading={loading}>
+          <Button type="submit" size="xl" loading={loading}>
             Entrar
           </Button>
         </form>
-        <p className="mt-6 text-sm text-slate-600 dark:text-slate-400">
-          Não tem conta?{' '}
+        <p className="mt-[18px] flex flex-wrap gap-2">
           <Link
             to="/register"
-            className="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+            className="btn btn-quiet"
           >
             Criar conta
+          </Link>
+          <Link to="/recuperar-senha" className="btn btn-quiet">
+            Esqueci a senha
           </Link>
         </p>
     </AuthLayout>

@@ -43,24 +43,11 @@ export async function createRestaurant(input: {
   return data as Restaurant
 }
 
-export async function updateMyRestaurant(input: {
-  name: string
-  slug: string
-}): Promise<Restaurant> {
-  const existing = await fetchMyRestaurant()
-  if (!existing) throw new Error('Restaurante não encontrado')
-
-  const slug = input.slug.trim().toLowerCase()
-  const { data, error } = await getSupabase()
-    .from('restaurants')
-    .update({
-      name: input.name.trim(),
-      slug,
-    })
-    .eq('id', existing.id)
-    .select()
-    .single()
-
+export async function updateMyRestaurant(
+  id: string,
+  patch: Pick<Restaurant, 'name' | 'slug'> & RestaurantContact,
+): Promise<Restaurant> {
+  const { data, error } = await getSupabase().from('restaurants').update(patch).eq('id', id).select().single()
   if (error) throw error
   return data as Restaurant
 }
@@ -71,7 +58,8 @@ export async function updateMyRestaurantTheme(theme: RestaurantTheme): Promise<R
 
   const { data, error } = await getSupabase()
     .from('restaurants')
-    .update({ theme })
+    // Mantém campos de versões antigas que o painel não mostra mais.
+    .update({ theme: { ...(existing.theme as object | null), ...theme } })
     .eq('id', existing.id)
     .select()
     .single()
@@ -86,19 +74,11 @@ export async function updateMyRestaurantTheme(theme: RestaurantTheme): Promise<R
   return data as Restaurant
 }
 
-export async function updateMyRestaurantContact(
-  id: string,
-  contact: RestaurantContact,
-): Promise<void> {
-  const { error } = await getSupabase().from('restaurants').update(contact).eq('id', id)
-  if (error) throw error
-}
-
 export function uploadRestaurantLogo(restaurantId: string, file: File): Promise<string> {
   return uploadImage(`${restaurantId}/branding`, file, { maxSize: 600, transparent: true })
 }
 
-/** Banner de capa do cabeçalho público. */
+/** Capa no topo do cardápio público. */
 export function uploadRestaurantBanner(restaurantId: string, file: File): Promise<string> {
   return uploadImage(`${restaurantId}/branding`, file, { maxSize: 1600 })
 }

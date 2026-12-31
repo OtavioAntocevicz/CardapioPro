@@ -1,10 +1,10 @@
-import type { Product } from '@/types/database'
 import type { OrderLine } from '@/utils/order'
 import { useEffect, useMemo, useState } from 'react'
 
 type Quantities = Record<string, number>
 
-function read(key: string): Quantities {
+function read(key: string | null): Quantities {
+  if (!key) return {}
   try {
     const saved: unknown = JSON.parse(sessionStorage.getItem(key) ?? '{}')
     if (typeof saved !== 'object' || saved === null) return {}
@@ -18,13 +18,14 @@ function read(key: string): Quantities {
 
 /**
  * Guarda só o prato e a quantidade, até a aba ser fechada. Nome e preço vêm sempre do cardápio
- * atual, e prato que saiu do cardápio sai do pedido.
+ * atual, e prato que saiu do cardápio sai do pedido. Sem `slug` (prévias), nada é guardado.
  */
-export function useCart(slug: string, products: Product[]) {
-  const key = `cardapiopro.order.${slug}`
+export function useCart(slug: string | null, products: { id: string; name: string; price: number }[]) {
+  const key = slug ? `cardapiopro.order.${slug}` : null
   const [quantities, setQuantities] = useState<Quantities>(() => read(key))
 
   useEffect(() => {
+    if (!key) return
     try {
       sessionStorage.setItem(key, JSON.stringify(quantities))
     } catch {

@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
+import { Input } from '@/components/ui/Field'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { getSupabase } from '@/services/supabase'
 import { useAuthStore } from '@/store/authStore'
@@ -56,7 +56,7 @@ export function RegisterPage() {
         <p>
           Abra o link para começar. Se não chegar em alguns minutos, veja a caixa de spam. Se você já tinha
           conta com este email,{' '}
-          <Link to="/login" className="font-semibold underline underline-offset-4">
+          <Link to="/login" className="text-link">
             entre aqui
           </Link>
           .
@@ -67,7 +67,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout title="Criar conta" subtitle="Grátis para publicar seu primeiro cardápio.">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="grid gap-[18px]">
           <Input
             type="email"
             name="email"
@@ -89,32 +89,31 @@ export function RegisterPage() {
             disabled={loading}
           />
           {error ? (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
+            <p role="alert" className="field-error">
               {error}
             </p>
           ) : null}
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-muted">
             Ao criar a conta, você aceita os{' '}
-            <Link to="/termos" className="underline underline-offset-4">
+            <Link to="/termos" className="text-link">
               Termos de uso
             </Link>{' '}
             e a{' '}
-            <Link to="/privacidade" className="underline underline-offset-4">
+            <Link to="/privacidade" className="text-link">
               Política de privacidade
             </Link>
             .
           </p>
-          <Button type="submit" className="w-full py-3 text-base" loading={loading} disabled={loading}>
+          <Button type="submit" size="xl" loading={loading} disabled={loading}>
             Criar conta
           </Button>
         </form>
-        <p className="mt-6 text-sm text-slate-600 dark:text-slate-400">
-          Já tem conta?{' '}
+        <p className="mt-[18px] flex flex-wrap gap-2">
           <Link
             to="/login"
-            className="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+            className="btn btn-quiet"
           >
-            Entrar
+            Já tenho conta
           </Link>
         </p>
     </AuthLayout>

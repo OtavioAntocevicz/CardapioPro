@@ -58,15 +58,14 @@ export function PrivacyPage() {
         </ul>
         <p>
           Ao abrir uma página, o navegador também busca fontes no Google Fonts e, quando o restaurante usa
-          um banner da nossa galeria, a imagem no Unsplash. Esses serviços recebem o endereço IP e dados
+          uma capa da nossa galeria, a imagem no Unsplash. Esses serviços recebem o endereço IP e dados
           técnicos do acesso.
         </p>
         <p>Também podemos entregar dados a autoridades quando a lei obrigar.</p>
       </LegalSection>
       <LegalSection title="O que fica no seu aparelho">
         <p>
-          O navegador guarda a sessão de quem entrou no painel, a escolha entre tema claro e escuro, o
-          último cardápio aberto, os pratos do pedido em andamento (até fechar a aba) e uma cópia do aplicativo para abrir mais rápido. Você pode apagar tudo
+          O navegador guarda a sessão de quem entrou no painel, o último cardápio aberto, os pratos do pedido em andamento (até fechar a aba) e uma cópia do aplicativo para abrir mais rápido. Você pode apagar tudo
           limpando os dados do site.
         </p>
       </LegalSection>

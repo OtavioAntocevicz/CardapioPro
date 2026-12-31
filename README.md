@@ -116,6 +116,23 @@ Os testes de `supabase/tests` executam as migrações reais em um Postgres em me
 | `npm run test`     | Vitest (watch)               |
 | `npm run test:run` | Vitest uma vez (CI / scripts)|
 
+## Rotas
+
+| Endereço | O que é |
+|----------|---------|
+| `/`, `/planos`, `/exemplo` | Site e cardápio de exemplo |
+| `/m/:slug` | Cardápio público |
+| `/app` | Cardápio: pratos, preços, link, QR Code e PDF |
+| `/app/organizar` | Ordem de categorias e pratos, e os cardápios |
+| `/app/restaurante`, `/app/visual`, `/app/plano`, `/app/suporte` | Dados da loja, aparência, plano e ajuda |
+| `/admin` | Área do administrador |
+
+## Visual
+
+As cores, a fonte (Rethink Sans) e as classes comuns (`.card`, `.btn`, `.bento`) ficam em `src/index.css`. O cardápio do cliente tem folha própria, `src/components/menu/menu.css`, porque segue as cores escolhidas pelo restaurante. O laranja marca só o que está ligado ou a ação principal.
+
+As fotos de exemplo em `src/assets/dishes` têm licença CC BY 2.0. Os créditos aparecem no rodapé da página inicial e não podem ser removidos enquanto as fotos forem usadas.
+
 ## Estrutura (frontend)
 
 - `src/components`, `src/pages`, `src/layouts`, `src/hooks`, `src/services`, `src/store`, `src/routes`, `src/types`, `src/utils`

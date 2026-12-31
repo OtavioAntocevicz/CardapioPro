@@ -1,16 +1,18 @@
-import { PageHeader } from '@/components/ui/PageHeader'
+import { buttonClass } from '@/components/ui/buttonClass'
 import { PageError, PageLoading } from '@/components/ui/PageState'
 import { PRO_MONTHLY_PRICE } from '@/data/plans'
-import { fetchAdminOverview, fetchAdminRestaurants } from '@/services/admin'
+import { fetchAdminOverview, fetchAdminRestaurants, fetchRecentPlanChanges } from '@/services/admin'
+import { formatDate } from '@/utils/date'
 import { formatPrice } from '@/utils/format'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { SiteUsageBar } from './SiteUsageBar'
-import { isPaying, planSituation } from './planStatus'
+import { auditText, isPaying, planSituation } from './planStatus'
 
 export function AdminOverviewPage() {
   const overviewQuery = useQuery({ queryKey: ['admin-overview'], queryFn: fetchAdminOverview })
   const restaurantsQuery = useQuery({ queryKey: ['admin-restaurants'], queryFn: fetchAdminRestaurants })
+  const changesQuery = useQuery({ queryKey: ['admin-audit', 'recent'], queryFn: fetchRecentPlanChanges })
 
   if (overviewQuery.isError || restaurantsQuery.isError) {
     return <PageError error={overviewQuery.error ?? restaurantsQuery.error} />
@@ -49,44 +51,68 @@ export function AdminOverviewPage() {
   const numbers = [
     { label: 'Restaurantes', value: restaurants.length },
     { label: 'Pagando o Pro', value: paying },
-    { label: 'Receita por mês', value: formatPrice(paying * PRO_MONTHLY_PRICE) },
     { label: 'Contas sem restaurante', value: overview.accounts_without_restaurant },
   ]
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <PageHeader title="Resumo" />
-      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 lg:grid-cols-4 dark:border-slate-800 dark:bg-slate-800">
-        {numbers.map((n) => (
-          <div key={n.label} className="flex flex-col-reverse justify-end bg-white p-5 dark:bg-slate-900">
-            <dt className="mt-1 text-sm text-slate-600 dark:text-slate-400">{n.label}</dt>
-            <dd className="font-display text-3xl font-extrabold tabular-nums">{n.value}</dd>
-          </div>
-        ))}
-      </dl>
-
+    <div className="bento">
+      <h1 className="sr-only">Resumo</h1>
+      <section className="card card-flame flex flex-col justify-between gap-6 [--c:6]">
+        <h2>Receita por mês</h2>
+        <p className="whitespace-nowrap text-[clamp(48px,7.4vw,100px)] font-extrabold leading-[0.95] tracking-[-0.06em] tabular-nums">
+          {formatPrice(paying * PRO_MONTHLY_PRICE)}
+        </p>
+      </section>
       <SiteUsageBar />
 
-      <h2 className="mt-10 text-xl font-bold">Precisa de você</h2>
-      {todo.length === 0 ? (
-        <p className="mt-2 text-slate-600 dark:text-slate-400">
-          Nada pendente: planos em dia, sem chamados abertos e sem erros nesta semana.
-        </p>
-      ) : (
-        <ul className="mt-3 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-          {todo.map((t) => (
-            <li key={`${t.to}-${t.text}`}>
-              <Link
-                to={t.to}
-                className="flex flex-col gap-0.5 py-3 hover:underline sm:flex-row sm:justify-between sm:gap-4"
-              >
-                <span className="font-semibold">{t.title}</span>
-                <span className="text-slate-600 dark:text-slate-400">{t.text}</span>
-              </Link>
+      {numbers.map((n) => (
+        <section key={n.label} className="card [--c:4]">
+          <h2>{n.label}</h2>
+          <p className="big mt-5 tabular-nums">{n.value}</p>
+        </section>
+      ))}
+
+      <section className="card [--c:6]">
+        <h2>Precisa de você</h2>
+        {todo.length === 0 ? (
+          <p className="mt-2.5 text-muted">Nada pendente. Planos em dia, sem chamados e sem erros.</p>
+        ) : (
+          <ul className="mt-2">
+            {todo.map((t) => (
+              <li key={`${t.to}-${t.text}`} className="flex items-center justify-between gap-4 py-2.5">
+                <p className="min-w-0">
+                  <strong className="block [overflow-wrap:anywhere]">{t.title}</strong>
+                  <span className="text-muted">{t.text}</span>
+                </p>
+                <Link to={t.to} className={buttonClass('quiet', 'shrink-0')} aria-label={`Abrir ${t.title}`}>
+                  Abrir
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="card [--c:6]">
+        <h2>Últimas mudanças de plano</h2>
+        {changesQuery.isError ? (
+          <PageError error={changesQuery.error} onRetry={() => void changesQuery.refetch()} />
+        ) : null}
+        {changesQuery.data?.length === 0 ? <p className="mt-2.5 text-muted">Nenhuma mudança registrada.</p> : null}
+        <ul className="mt-2">
+          {changesQuery.data?.map((log) => (
+            <li key={log.id} className="flex items-start justify-between gap-4 py-2.5">
+              <p className="min-w-0">
+                <strong className="block [overflow-wrap:anywhere]">
+                  {restaurants.find((r) => r.id === log.restaurant_id)?.name ?? 'Restaurante excluído'}
+                </strong>
+                <span className="text-muted">{auditText(log)}</span>
+              </p>
+              <span className="shrink-0 text-muted tabular-nums">{formatDate(log.created_at)}</span>
             </li>
           ))}
         </ul>
-      )}
+      </section>
     </div>
   )
 }

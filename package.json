@@ -17,8 +17,7 @@
     "worker:types": "wrangler types worker/env.d.ts --include-runtime=false --strict-vars=false"
   },
   "dependencies": {
-    "@fontsource-variable/figtree": "^6.0.0",
-    "@fontsource-variable/gabarito": "^6.0.0",
+    "@fontsource-variable/rethink-sans": "^6.0.1",
     "@supabase/supabase-js": "^2.103.0",
     "@tanstack/react-query": "^5.99.0",
     "html2canvas": "^1.4.1",
