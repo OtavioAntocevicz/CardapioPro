@@ -1,17 +1,16 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes } from 'react'
 import { buttonClass, type ButtonSize, type ButtonVariant } from './buttonClass'
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant
   size?: ButtonSize
-  children: ReactNode
   loading?: boolean
 }
 
 export function Button({
-  variant = 'primary',
-  size = 'md',
-  className = '',
+  variant,
+  size,
+  className,
   children,
   loading,
   disabled,
@@ -27,7 +26,7 @@ export function Button({
       {...rest}
     >
       {loading ? (
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
       ) : null}
       {children}
     </button>

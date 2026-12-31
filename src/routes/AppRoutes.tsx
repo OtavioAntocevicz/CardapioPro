@@ -6,10 +6,10 @@ import { AdminLayout } from '@/layouts/AdminLayout'
 import { DashboardLayout } from '@/layouts/DashboardLayout'
 import { PublicMenuOutlet } from '@/routes/PublicMenuOutlet'
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 
 const LandingPage = lazy(() =>
-  import('@/pages/LandingPage').then((m) => ({ default: m.LandingPage })),
+  import('@/pages/site/LandingPage').then((m) => ({ default: m.LandingPage })),
 )
 const LoginPage = lazy(() =>
   import('@/pages/auth/LoginPage').then((m) => ({ default: m.LoginPage })),
@@ -30,36 +30,31 @@ const PrivacyPage = lazy(() =>
   import('@/pages/legal/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 )
 const PlansPublicPage = lazy(() =>
-  import('@/pages/PlansPublicPage').then((m) => ({ default: m.PlansPublicPage })),
+  import('@/pages/site/PlansPublicPage').then((m) => ({ default: m.PlansPublicPage })),
 )
 const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 )
-const DashboardOverview = lazy(() =>
-  import('@/pages/dashboard/DashboardOverview').then((m) => ({ default: m.DashboardOverview })),
+const ExamplePage = lazy(() =>
+  import('@/pages/site/ExamplePage').then((m) => ({ default: m.ExamplePage })),
 )
-const RestaurantSettingsPage = lazy(() =>
-  import('@/pages/dashboard/RestaurantSettingsPage').then((m) => ({
-    default: m.RestaurantSettingsPage,
-  })),
+const MenuPage = lazy(() =>
+  import('@/pages/dashboard/MenuPage').then((m) => ({ default: m.MenuPage })),
 )
-const CustomizationPage = lazy(() =>
-  import('@/pages/dashboard/CustomizationPage').then((m) => ({ default: m.CustomizationPage })),
+const OrganizePage = lazy(() =>
+  import('@/pages/dashboard/OrganizePage').then((m) => ({ default: m.OrganizePage })),
 )
-const UserPlansPage = lazy(() =>
-  import('@/pages/dashboard/UserPlansPage').then((m) => ({ default: m.UserPlansPage })),
+const RestaurantPage = lazy(() =>
+  import('@/pages/dashboard/RestaurantPage').then((m) => ({ default: m.RestaurantPage })),
+)
+const LookPage = lazy(() =>
+  import('@/pages/dashboard/LookPage').then((m) => ({ default: m.LookPage })),
+)
+const PlanPage = lazy(() =>
+  import('@/pages/dashboard/PlanPage').then((m) => ({ default: m.PlanPage })),
 )
 const SupportPage = lazy(() =>
   import('@/pages/dashboard/SupportPage').then((m) => ({ default: m.SupportPage })),
-)
-const CategoriesPage = lazy(() =>
-  import('@/pages/dashboard/CategoriesPage').then((m) => ({ default: m.CategoriesPage })),
-)
-const MenusPage = lazy(() =>
-  import('@/pages/dashboard/MenusPage').then((m) => ({ default: m.MenusPage })),
-)
-const ProductsPage = lazy(() =>
-  import('@/pages/dashboard/ProductsPage').then((m) => ({ default: m.ProductsPage })),
 )
 const AdminOverviewPage = lazy(() =>
   import('@/pages/admin/AdminOverviewPage').then((m) => ({ default: m.AdminOverviewPage })),
@@ -77,9 +72,20 @@ const AdminErrorsPage = lazy(() =>
   import('@/pages/admin/AdminErrorsPage').then((m) => ({ default: m.AdminErrorsPage })),
 )
 
+/** Endereços do painel antes de 2027, que podem estar salvos nos favoritos. */
+const OLD_PATHS = {
+  settings: '/app/restaurante',
+  personalizacao: '/app/visual',
+  plans: '/app/plano',
+  support: '/app/suporte',
+  menus: '/app/organizar',
+  categories: '/app/organizar',
+  products: '/app',
+}
+
 function RouteFallback() {
   return (
-    <div className="flex min-h-[40vh] items-center justify-center bg-slate-100 dark:bg-slate-950">
+    <div className="flex min-h-dvh items-center justify-center">
       <Spinner />
     </div>
   )
@@ -97,19 +103,21 @@ export function AppRoutes() {
         <Route path="/termos" element={<TermsPage />} />
         <Route path="/privacidade" element={<PrivacyPage />} />
         <Route path="/planos" element={<PlansPublicPage />} />
+        <Route path="/exemplo" element={<ExamplePage />} />
         <Route path="/m/:slug" element={<PublicMenuOutlet />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AreaRoute area="client" />}>
             <Route path="/app" element={<DashboardLayout />}>
-              <Route index element={<DashboardOverview />} />
-              <Route path="settings" element={<RestaurantSettingsPage />} />
-              <Route path="personalizacao" element={<CustomizationPage />} />
-              <Route path="plans" element={<UserPlansPage />} />
-              <Route path="support" element={<SupportPage />} />
-              <Route path="menus" element={<MenusPage />} />
-              <Route path="categories" element={<CategoriesPage />} />
-              <Route path="products" element={<ProductsPage />} />
+              <Route index element={<MenuPage />} />
+              <Route path="organizar" element={<OrganizePage />} />
+              <Route path="restaurante" element={<RestaurantPage />} />
+              <Route path="visual" element={<LookPage />} />
+              <Route path="plano" element={<PlanPage />} />
+              <Route path="suporte" element={<SupportPage />} />
+              {Object.entries(OLD_PATHS).map(([from, to]) => (
+                <Route key={from} path={from} element={<Navigate to={to} replace />} />
+              ))}
             </Route>
             {/* Endereço antigo da administração: AreaRoute leva o admin para /admin. */}
             <Route path="/app/admin/*" element={<NotFoundPage />} />

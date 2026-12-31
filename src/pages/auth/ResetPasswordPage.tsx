@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/Button'
 import { buttonClass } from '@/components/ui/buttonClass'
-import { Input } from '@/components/ui/Input'
+import { Input } from '@/components/ui/Field'
 import { Spinner } from '@/components/ui/Spinner'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { getSupabase } from '@/services/supabase'
@@ -20,7 +20,7 @@ export function ResetPasswordPage() {
 
   if (!initialized) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-dvh items-center justify-center">
         <Spinner />
       </div>
     )
@@ -32,7 +32,7 @@ export function ResetPasswordPage() {
         title="Link expirado"
         subtitle="Este link já foi usado ou passou da validade. Peça outro para criar a nova senha."
       >
-        <Link to="/recuperar-senha" className={buttonClass('primary', 'w-full py-3 text-base')}>
+        <Link to="/recuperar-senha" className={buttonClass('primary', '', 'xl')}>
           Pedir novo link
         </Link>
       </AuthLayout>
@@ -68,7 +68,7 @@ export function ResetPasswordPage() {
 
   return (
     <AuthLayout title="Nova senha" subtitle={`Conta: ${user.email ?? ''}`}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="grid gap-[18px]">
         <Input
           type="password"
           name="password"
@@ -88,14 +88,11 @@ export function ResetPasswordPage() {
           onChange={(e) => setConfirmation(e.target.value)}
         />
         {error ? (
-          <p
-            role="alert"
-            className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300"
-          >
+          <p role="alert" className="field-error">
             {error}
           </p>
         ) : null}
-        <Button type="submit" className="w-full py-3 text-base" loading={loading}>
+        <Button type="submit" size="xl" loading={loading}>
           Salvar nova senha
         </Button>
       </form>

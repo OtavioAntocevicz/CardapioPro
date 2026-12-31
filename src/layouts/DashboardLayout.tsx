@@ -1,41 +1,32 @@
-import { PanelLayout, type NavGroup } from '@/layouts/PanelLayout'
-import {
-  CreditCard,
-  LayoutDashboard,
-  LayoutList,
-  LifeBuoy,
-  Package,
-  Palette,
-  Settings,
-  Tags,
-} from 'lucide-react'
+import { PageError, PageLoading } from '@/components/ui/PageState'
+import { PanelShell, type PanelNavItem } from '@/layouts/PanelShell'
+import { NewRestaurantPage } from '@/pages/dashboard/NewRestaurantPage'
+import { fetchMyRestaurant } from '@/services/restaurants'
+import { useQuery } from '@tanstack/react-query'
+import { CreditCard, LifeBuoy, Palette, Store, Utensils } from 'lucide-react'
+import { Outlet } from 'react-router-dom'
 
-const NAV_GROUPS: NavGroup[] = [
-  {
-    title: 'Geral',
-    items: [
-      { to: '/app', label: 'Visão geral', icon: LayoutDashboard, end: true },
-      { to: '/app/settings', label: 'Restaurante', icon: Settings },
-    ],
-  },
-  {
-    title: 'Cardápio',
-    items: [
-      { to: '/app/menus', label: 'Cardápios', icon: LayoutList },
-      { to: '/app/categories', label: 'Categorias', icon: Tags },
-      { to: '/app/products', label: 'Produtos', icon: Package },
-      { to: '/app/personalizacao', label: 'Personalização', icon: Palette },
-    ],
-  },
-  {
-    title: 'Conta',
-    items: [
-      { to: '/app/plans', label: 'Planos', icon: CreditCard },
-      { to: '/app/support', label: 'Suporte', icon: LifeBuoy },
-    ],
-  },
+const ITEMS: PanelNavItem[] = [
+  { to: '/app', label: 'Cardápio', icon: Utensils, also: '/app/organizar' },
+  { to: '/app/restaurante', label: 'Restaurante', icon: Store },
+  { to: '/app/visual', label: 'Visual', icon: Palette },
+  { to: '/app/plano', label: 'Plano', icon: CreditCard },
+  { to: '/app/suporte', label: 'Suporte', icon: LifeBuoy },
 ]
 
 export function DashboardLayout() {
-  return <PanelLayout groups={NAV_GROUPS} />
+  const { data, error, isPending, refetch } = useQuery({ queryKey: ['my-restaurant'], queryFn: fetchMyRestaurant })
+
+  if (data === null) return <NewRestaurantPage />
+  return (
+    <PanelShell items={ITEMS}>
+      {isPending ? (
+        <PageLoading />
+      ) : data ? (
+        <Outlet context={data} />
+      ) : (
+        <PageError error={error} onRetry={() => void refetch()} />
+      )}
+    </PanelShell>
+  )
 }

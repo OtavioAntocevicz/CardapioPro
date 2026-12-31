@@ -23,13 +23,13 @@ export function PlanNotice({ restaurant }: { restaurant: Restaurant }) {
   }
 
   return (
-    <div className="mb-6 rounded-2xl bg-mustard-300 px-5 py-4 text-brand-950" role="status">
-      <p className="font-semibold">{title}</p>
+    <div className="mb-3 rounded-[28px] bg-peach px-6 py-4" role="status">
+      <p className="font-bold">{title}</p>
       <p className="mt-1 max-w-[70ch]">
         {effectivePlan(restaurant) === 'free'
           ? 'O cardápio continua no ar com todos os pratos, mas sem visual próprio, pedidos pelo WhatsApp e QR Code. Nada foi apagado: tudo volta quando você renovar.'
           : 'Renove para manter o visual próprio, os pedidos pelo WhatsApp e o QR Code.'}{' '}
-        <Link to="/app/plans" className="font-semibold underline underline-offset-4">
+        <Link to="/app/plano" className="text-link">
           Renovar
         </Link>
       </p>

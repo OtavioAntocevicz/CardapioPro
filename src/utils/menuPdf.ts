@@ -57,7 +57,7 @@ function buildMenuHtml(opts: {
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;">
                 <span style="font-weight:600;font-size:13px;color:#111827;">${escapeHtml(p.name)}</span>
-                <span style="font-weight:700;font-size:13px;color:#0f6a4b;white-space:nowrap;">${price}</span>
+                <span style="font-weight:700;font-size:13px;color:#181715;white-space:nowrap;">${price}</span>
               </div>
               ${desc ? `<p style="margin:4px 0 0 0;font-size:11px;line-height:1.4;color:#6b7280;">${desc}</p>` : ''}
             </div>`
@@ -78,13 +78,13 @@ function buildMenuHtml(opts: {
 
   return `
     <div style="width:680px;background:#ffffff;color:#111827;padding:20px 24px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-sizing:border-box;">
-      <header style="border-bottom:2px solid #0f6a4b;padding-bottom:12px;margin-bottom:4px;">
+      <header style="border-bottom:2px solid #181715;padding-bottom:12px;margin-bottom:4px;">
         <h1 style="margin:0;font-size:22px;font-weight:800;color:#0f172a;">${escapeHtml(restaurantName)}</h1>
       </header>
       ${body}
       <footer style="margin-top:28px;padding-top:14px;border-top:1px solid #e5e7eb;text-align:center;">
         <p style="margin:0;font-size:8px;letter-spacing:0.02em;color:#9ca3af;">
-          Cardápio<span style="color:#0f6a4b;font-weight:600;">Pro</span>
+          CardápioPro
         </p>
       </footer>
     </div>`

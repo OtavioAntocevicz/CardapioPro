@@ -1,18 +1,17 @@
-import { Input } from '@/components/ui/Input'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { Segmented } from '@/components/ui/Segmented'
 import { PageError, PageLoading } from '@/components/ui/PageState'
-import { Select } from '@/components/ui/Select'
 import { fetchAdminRestaurants } from '@/services/admin'
 import { useQuery } from '@tanstack/react-query'
+import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { planSituation, SITUATION_CLASS } from './planStatus'
+import { planSituation, SITUATION_TAG } from './planStatus'
 
 const FILTERS = [
   { id: 'all', label: 'Todos' },
-  { id: 'ok', label: 'Pago em dia' },
+  { id: 'ok', label: 'Em dia' },
   { id: 'expiring', label: 'Vencendo' },
-  { id: 'expired', label: 'Vencido, pausado ou cancelado' },
+  { id: 'expired', label: 'Parado' },
   { id: 'courtesy', label: 'Sem vencimento' },
   { id: 'free', label: 'Free' },
 ]
@@ -35,51 +34,57 @@ export function AdminRestaurantsPage() {
     )
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <PageHeader title="Restaurantes" description="Abra um restaurante para mudar o plano ou o dono." />
-      <div className="mt-6 grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Input
-          label="Buscar"
-          name="search"
+    <section className="card">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1>Restaurantes</h1>
+        <Segmented label="Situação" options={FILTERS} value={filter} onChange={setFilter} />
+      </div>
+      <div className="searchbar mb-5 mt-5">
+        <Search size={22} strokeWidth={2.4} aria-hidden />
+        <input
           type="search"
+          aria-label="Buscar restaurante"
+          placeholder="Nome, link ou email do dono"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Nome, link ou email do dono"
         />
-        <Select label="Situação" name="filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
-          {FILTERS.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.label}
-            </option>
-          ))}
-        </Select>
       </div>
-
       {rows.length === 0 ? (
-        <p className="mt-8 text-slate-600 dark:text-slate-400">
+        <p className="py-4 text-muted">
           {query.data.length === 0 ? 'Nenhum restaurante cadastrado ainda.' : 'Nenhum restaurante com esse filtro.'}
         </p>
       ) : (
-        <ul className="mt-6 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900/60">
-          {rows.map(({ r, situation }) => (
-            <li key={r.id}>
-              <Link
-                to={`/admin/restaurantes/${r.id}`}
-                className="grid gap-x-4 gap-y-1 px-5 py-4 hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 sm:grid-cols-[minmax(0,1fr)_auto] dark:hover:bg-slate-800/60"
-              >
-                <span className="truncate font-semibold">{r.name}</span>
-                <span className={`font-medium sm:text-right ${SITUATION_CLASS[situation.id]}`}>
-                  {situation.text}
-                </span>
-                <span className="truncate text-sm text-slate-600 dark:text-slate-400">{r.owner_email}</span>
-                <span className="text-sm text-slate-600 sm:text-right dark:text-slate-400">
-                  {r.products_count} {r.products_count === 1 ? 'prato' : 'pratos'}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <table className="table">
+          <thead>
+            <tr>
+              <th scope="col">Nome</th>
+              <th scope="col" className="max-md:hidden">
+                Dono
+              </th>
+              <th scope="col" className="max-md:hidden">
+                Pratos
+              </th>
+              <th scope="col">Situação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ r, situation }) => (
+              <tr key={r.id}>
+                <th scope="row">
+                  <Link to={`/admin/restaurantes/${r.id}`} className="text-link inline-flex min-h-11 items-center">
+                    {r.name}
+                  </Link>
+                </th>
+                <td className="[overflow-wrap:anywhere] max-md:hidden">{r.owner_email}</td>
+                <td className="tabular-nums max-md:hidden">{r.products_count}</td>
+                <td>
+                  <span className={`tag ${SITUATION_TAG[situation.id]}`}>{situation.text}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
-    </div>
+    </section>
   )
 }

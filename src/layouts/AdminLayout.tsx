@@ -1,18 +1,22 @@
-import { PanelLayout, type NavGroup } from '@/layouts/PanelLayout'
-import { Bug, LayoutDashboard, LifeBuoy, Store } from 'lucide-react'
-
-const NAV_GROUPS: NavGroup[] = [
-  {
-    title: 'Administração',
-    items: [
-      { to: '/admin', label: 'Resumo', icon: LayoutDashboard, end: true },
-      { to: '/admin/restaurantes', label: 'Restaurantes', icon: Store },
-      { to: '/admin/chamados', label: 'Chamados', icon: LifeBuoy },
-      { to: '/admin/erros', label: 'Erros do site', icon: Bug },
-    ],
-  },
-]
+import { PanelShell } from '@/layouts/PanelShell'
+import { fetchAdminOverview } from '@/services/admin'
+import { useQuery } from '@tanstack/react-query'
+import { ChartNoAxesColumn, LifeBuoy, Store, TriangleAlert } from 'lucide-react'
+import { Outlet } from 'react-router-dom'
 
 export function AdminLayout() {
-  return <PanelLayout groups={NAV_GROUPS} tone="admin" />
+  const { data } = useQuery({ queryKey: ['admin-overview'], queryFn: fetchAdminOverview })
+  return (
+    <PanelShell
+      admin
+      items={[
+        { to: '/admin', label: 'Resumo', icon: ChartNoAxesColumn },
+        { to: '/admin/restaurantes', label: 'Restaurantes', icon: Store },
+        { to: '/admin/chamados', label: 'Chamados', icon: LifeBuoy, count: data?.open_tickets },
+        { to: '/admin/erros', label: 'Erros', icon: TriangleAlert, count: data?.recent_errors },
+      ]}
+    >
+      <Outlet />
+    </PanelShell>
+  )
 }

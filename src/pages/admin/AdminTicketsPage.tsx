@@ -1,6 +1,7 @@
-import { PageHeader } from '@/components/ui/PageHeader'
+import { buttonClass } from '@/components/ui/buttonClass'
 import { PageError, PageLoading } from '@/components/ui/PageState'
-import { Select } from '@/components/ui/Select'
+import { Segmented } from '@/components/ui/Segmented'
+import { TICKET_STATUS } from '@/data/tickets'
 import {
   fetchSupportNotificationsAdmin,
   updateSupportNotificationStatus,
@@ -13,16 +14,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-const STATUS_OPTIONS: { id: SupportNotificationStatus; label: string }[] = [
-  { id: 'new', label: 'Novo' },
-  { id: 'in_progress', label: 'Em atendimento' },
-  { id: 'done', label: 'Finalizado' },
-]
+const STEPS = (Object.keys(TICKET_STATUS) as SupportNotificationStatus[]).map((id) => ({
+  id,
+  label: TICKET_STATUS[id].label,
+}))
 
 export function AdminTicketsPage() {
   const qc = useQueryClient()
   const query = useQuery({ queryKey: ['admin-tickets'], queryFn: fetchSupportNotificationsAdmin })
-  const [showDone, setShowDone] = useState(false)
+  const [filter, setFilter] = useState<'open' | 'all'>('open')
 
   const mutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: SupportNotificationStatus }) =>
@@ -36,78 +36,64 @@ export function AdminTicketsPage() {
 
   if (query.isError) return <PageError error={query.error} />
   if (!query.data) return <PageLoading />
-  const tickets = query.data.filter((t) => showDone || t.status !== 'done')
+  const tickets = query.data.filter((t) => filter === 'all' || t.status !== 'done')
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <PageHeader title="Chamados" description="Pedidos de plano e de suporte enviados pelos restaurantes." />
-      <label className="mt-5 flex w-fit cursor-pointer items-center gap-2.5">
-        <input
-          type="checkbox"
-          className="h-4 w-4 accent-brand-600"
-          checked={showDone}
-          onChange={(e) => setShowDone(e.target.checked)}
+    <div className="bento">
+      <header className="card flex flex-wrap items-center justify-between gap-3">
+        <h1>Chamados</h1>
+        <Segmented
+          label="Situação"
+          options={[
+            { id: 'open', label: 'Abertos' },
+            { id: 'all', label: 'Todos' },
+          ]}
+          value={filter}
+          onChange={setFilter}
         />
-        Mostrar finalizados
-      </label>
+      </header>
       {mutation.isError ? (
-        <p className="mt-3 text-red-700 dark:text-red-300" role="alert">
-          {errorMessage(mutation.error, 'Não foi possível mudar a situação.')}
+        <p className="card text-danger" role="alert">
+          {errorMessage(mutation.error, 'Não deu para mudar a situação. Tente de novo.')}
         </p>
       ) : null}
-
       {tickets.length === 0 ? (
-        <p className="mt-8 text-slate-600 dark:text-slate-400">Nenhum chamado aberto.</p>
-      ) : (
-        <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-          {tickets.map((t) => {
-            const phone = parsePhone(t.contact_whatsapp)
-            return (
-              <li key={t.id} className="grid gap-4 py-5 sm:grid-cols-[minmax(0,1fr)_11rem]">
-                <div className="min-w-0">
-                  <Link
-                    to={`/admin/restaurantes/${t.restaurant_id}`}
-                    className="font-semibold underline-offset-4 hover:underline"
-                  >
+        <p className="card text-muted">{filter === 'open' ? 'Nenhum chamado aberto.' : 'Nenhum chamado ainda.'}</p>
+      ) : null}
+      {tickets.map((t) => {
+        const phone = parsePhone(t.contact_whatsapp)
+        return (
+          <section key={t.id} className="card flex flex-col justify-between gap-[18px] [--c:6]">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2>
+                  <Link to={`/admin/restaurantes/${t.restaurant_id}`} className="text-link inline-flex min-h-11 items-center">
                     {t.restaurant_name ?? 'Restaurante'}
                   </Link>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
-                    {t.request_type === 'plan' ? 'Pedido de plano' : 'Suporte'}, {formatDateTime(t.created_at)}
-                  </p>
-                  <p className="mt-2 whitespace-pre-line break-words">{t.message}</p>
-                  {phone ? (
-                    <a
-                      href={whatsappUrl(phone)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-2 inline-block font-semibold text-brand-600 underline underline-offset-4 dark:text-brand-300"
-                    >
-                      Responder no WhatsApp {formatPhone(phone)}
-                    </a>
-                  ) : (
-                    <p className="mt-2">Contato informado: {t.contact_whatsapp}</p>
-                  )}
-                </div>
-                <Select
-                  id={`status-${t.id}`}
-                  label="Situação"
-                  value={t.status}
-                  disabled={mutation.isPending && mutation.variables.id === t.id}
-                  onChange={(e) =>
-                    mutation.mutate({ id: t.id, status: e.target.value as SupportNotificationStatus })
-                  }
-                >
-                  {STATUS_OPTIONS.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.label}
-                    </option>
-                  ))}
-                </Select>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                </h2>
+                <span className="tag">{t.request_type === 'plan' ? 'Plano' : 'Suporte'}</span>
+              </div>
+              <p className="mb-1.5 mt-3 whitespace-pre-line text-lg [overflow-wrap:anywhere]">{t.message}</p>
+              <p className="text-muted tabular-nums">
+                {phone ? formatPhone(phone) : t.contact_whatsapp}, {formatDateTime(t.created_at)}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Segmented
+                label={`Andamento de ${t.restaurant_name ?? 'chamado'}`}
+                options={STEPS}
+                value={t.status}
+                onChange={(status) => mutation.mutate({ id: t.id, status })}
+              />
+              {phone ? (
+                <a href={whatsappUrl(phone)} target="_blank" rel="noreferrer" className={buttonClass()}>
+                  Responder
+                </a>
+              ) : null}
+            </div>
+          </section>
+        )
+      })}
     </div>
   )
 }

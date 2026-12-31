@@ -9,32 +9,46 @@ export const PRO_MONTHLY_PRICE = 39.9
 export type PlanMarketing = {
   id: Plan
   name: string
-  tagline: string
   priceLabel: string
   priceNote: string
+  highlights: string[]
 }
 
 export const PLAN_MARKETING: Record<Plan, PlanMarketing> = {
   free: {
     id: 'free',
     name: 'Free',
-    tagline: 'Começar sem custo',
     priceLabel: 'R$ 0',
-    priceNote: 'Sem prazo. Um cardápio completo no ar.',
+    priceNote: 'Sem prazo',
+    highlights: [
+      `${PLAN_LIMITS.free.maxProducts} pratos e ${PLAN_LIMITS.free.maxCategoriesPerMenu} categorias`,
+      'Um cardápio no ar',
+      'PDF para imprimir',
+      'Endereço, telefone e horário',
+    ],
   },
   pro: {
     id: 'pro',
     name: 'Pro',
-    tagline: 'Receber pedidos todo dia',
     priceLabel: `R$ ${PRO_MONTHLY_PRICE.toFixed(2).replace('.', ',')}`,
-    priceNote: 'Por mês, no Pix. Sem fidelidade.',
+    priceNote: 'por mês, no Pix, sem fidelidade',
+    highlights: [
+      `${PLAN_LIMITS.pro.maxProducts} pratos e ${PLAN_LIMITS.pro.maxCategoriesPerMenu} categorias`,
+      `Até ${PLAN_LIMITS.pro.maxMenus} cardápios`,
+      'Pedido pelo WhatsApp',
+      'QR Code para as mesas',
+      'Suas cores, letra, logo e capa',
+    ],
   },
   enterprise: {
     id: 'enterprise',
     name: 'Enterprise',
-    tagline: 'Redes e franquias',
     priceLabel: 'Sob consulta',
-    priceNote: 'Até 3 restaurantes na mesma conta.',
+    priceNote: 'para redes e franquias',
+    highlights: [
+      'Tudo do Pro',
+      `Até ${PLAN_LIMITS.enterprise.maxRestaurants} restaurantes na mesma conta`,
+    ],
   },
 }
 
@@ -71,5 +85,5 @@ export const PLAN_COMPARISON_ROWS: ComparisonRow[] = [
   limitRow('Restaurantes por conta', 'maxRestaurants'),
   featureRow('Pedido pelo WhatsApp', 'allowOrders'),
   featureRow('QR Code para as mesas', 'allowQrCode'),
-  featureRow('Cores, fontes, logo e banner', 'allowCustomization'),
+  featureRow('Cores, letra, logo e capa', 'allowCustomization'),
 ]
