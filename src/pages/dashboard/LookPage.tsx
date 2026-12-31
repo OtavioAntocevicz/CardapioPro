@@ -316,8 +316,9 @@ export function LookPage() {
         </section>
       </div>
 
-      {dirty && canSave ? (
+      {canSave ? (
         <SaveBar
+          dirty={dirty}
           saving={mutation.isPending}
           onSave={() => {
             if (instagramError) showToast(instagramError)
