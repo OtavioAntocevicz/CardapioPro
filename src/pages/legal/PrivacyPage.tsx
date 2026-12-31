@@ -52,8 +52,8 @@ export function PrivacyPage() {
           <li>Google (Gmail): envio de emails da conta, como o de recuperação de senha.</li>
         </ul>
         <p>
-          Ao abrir uma página, o navegador também busca fontes no Google Fonts e, quando o restaurante usa
-          uma capa da nossa galeria, a imagem no Unsplash. Esses serviços recebem o endereço IP e dados
+          Ao abrir uma página, o navegador também busca fontes no Google Fonts e, quando o restaurante ainda
+          usa uma capa da nossa antiga galeria, a imagem no Unsplash. Esses serviços recebem o endereço IP e dados
           técnicos do acesso.
         </p>
         <p>Também podemos entregar dados a autoridades quando a lei obrigar.</p>

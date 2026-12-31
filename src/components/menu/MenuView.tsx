@@ -83,7 +83,7 @@ export function MenuView({
   const order = useOrder({ restaurant, products, cart, status, preview })
 
   const tone = resolveMenuTone(theme)
-  const cover = theme.enabled ? theme.header_banner_url : null
+  const cover = theme.enabled ? theme.header_cover : 'none'
   const logo = theme.enabled && theme.header_display === 'logo' ? theme.logo_url : null
   const layout = theme.enabled ? theme.product_layout : 'list'
   const orders = restaurant.orders_enabled
@@ -122,17 +122,18 @@ export function MenuView({
           '--text': tone.text,
           '--accent': tone.accent,
           '--accent-fg': tone.accentFg,
+          '--accent-shade': tone.accentShade,
           '--heading': tone.headingFont,
         } as CSSProperties
       }
     >
       <div className="menu-grid" inert={modal}>
-        <header className={`menu-top ${cover ? 'menu-has-cover' : ''}`}>
-          {cover ? (
-            <div className="menu-cover">
-              <img src={cover} alt="" />
+        <header className={`menu-top ${cover === 'none' ? '' : 'menu-has-cover'}`}>
+          {cover === 'none' ? null : (
+            <div className={`menu-cover cover-${cover}`}>
+              {cover === 'photo' ? <img src={theme.header_banner_url ?? ''} alt="" /> : null}
             </div>
-          ) : null}
+          )}
           <div className="menu-top-row">
             <div className="menu-brand">
               {logo ? <img className="menu-logo" src={logo} alt="" /> : null}

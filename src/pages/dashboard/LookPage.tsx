@@ -7,7 +7,6 @@ import { Phone } from '@/components/ui/Phone'
 import { SaveBar } from '@/components/ui/SaveBar'
 import { SwitchRow } from '@/components/ui/Switch'
 import { getPlanLimits, limitMessage } from '@/config/planLimits'
-import { BANNER_PRESETS } from '@/data/bannerPresets'
 import { DEMO_DISHES, demoSections } from '@/data/demo'
 import { asPublic, useMyMenu } from '@/hooks/useMyMenu'
 import { useMyRestaurant } from '@/hooks/useMyRestaurant'
@@ -18,16 +17,17 @@ import type { Restaurant } from '@/types/database'
 import {
   DEFAULT_RESTAURANT_THEME,
   type RestaurantTheme,
+  type ThemeCover,
   type ThemeFontId,
   type ThemeProductLayout,
 } from '@/types/theme'
 import { errorMessage } from '@/utils/errors'
-import { parseRestaurantTheme, themeFontStack } from '@/utils/menuTheme'
+import { parseRestaurantTheme, resolveMenuTone, themeFontStack } from '@/utils/menuTheme'
 import { parseOpeningHours } from '@/utils/openingHours'
 import { sanitizeSocialUrlForSave, validateSocialUrl } from '@/utils/socialUrl'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Check, ImagePlus } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 type Swatch = { value: string; label: string }
@@ -61,16 +61,31 @@ const LAYOUTS: { id: ThemeProductLayout; label: string; bars: string[] }[] = [
   { id: 'text', label: 'Só texto', bars: ['h-1.5 w-full', 'h-1.5 w-4/5', 'h-1.5 w-11/12', 'h-1.5 w-3/4'] },
 ]
 
+const COVERS: { id: Exclude<ThemeCover, 'photo'>; label: string }[] = [
+  { id: 'none', label: 'Sem capa' },
+  { id: 'color', label: 'Cor' },
+  { id: 'gradient', label: 'Degradê' },
+  { id: 'check', label: 'Xadrez' },
+]
+
 /** Visual desligado em versões antigas: começa do padrão, sem perder logo, capa e redes. */
 function startingTheme(restaurant: Restaurant): RestaurantTheme {
   const saved = parseRestaurantTheme(restaurant.theme)
   if (saved.enabled) return saved
-  const { header_display, logo_url, header_banner_url, social_instagram_url, social_facebook_url, show_social_float } =
-    saved
+  const {
+    header_display,
+    logo_url,
+    header_cover,
+    header_banner_url,
+    social_instagram_url,
+    social_facebook_url,
+    show_social_float,
+  } = saved
   return {
     ...DEFAULT_RESTAURANT_THEME,
     header_display,
     logo_url,
+    header_cover,
     header_banner_url,
     social_instagram_url,
     social_facebook_url,
@@ -137,13 +152,18 @@ export function LookPage() {
     setLogoFile(null)
     setCoverFile(null)
   }
-  function setCover(header_banner_url: string | null) {
-    setCoverFile(null)
-    set({ header_banner_url })
+  function pickCover(file: File) {
+    setCoverFile(file)
+    set({ header_cover: 'photo' })
   }
 
-  const cover = coverPreview ?? theme.header_banner_url
-  const ownCover = BANNER_PRESETS.some((b) => b.url === cover) ? null : cover
+  const coverPhoto = shownTheme.header_banner_url
+  const tone = resolveMenuTone(shownTheme)
+  const coverColors = {
+    '--accent': tone.accent,
+    '--accent-shade': tone.accentShade,
+    '--page': tone.background,
+  } as CSSProperties
   const hasLogo = Boolean(shownTheme.logo_url)
 
   return (
@@ -211,36 +231,42 @@ export function LookPage() {
             </div>
           </Group>
           <Group title="Capa">
-            <div className={OPTIONS}>
-              <button
-                type="button"
-                className="pick"
-                aria-pressed={!cover}
-                onClick={() => setCover(null)}
-              >
-                <span className="mb-2 block h-14 rounded-2xl" style={{ background: theme.accent_color }} />
-                Só a cor
-              </button>
-              {ownCover ? (
-                <button type="button" className="pick" aria-pressed>
-                  <img src={ownCover} alt="" className="mb-2 h-14 w-full rounded-2xl object-cover" />
-                  Sua foto
-                </button>
-              ) : null}
-              {BANNER_PRESETS.map((b) => (
+            <div className={OPTIONS} style={coverColors}>
+              {COVERS.map((c) => (
                 <button
-                  key={b.id}
+                  key={c.id}
                   type="button"
                   className="pick"
-                  aria-pressed={cover === b.url}
-                  onClick={() => setCover(b.url)}
+                  aria-pressed={theme.header_cover === c.id}
+                  onClick={() => set({ header_cover: c.id })}
                 >
-                  <img src={b.url} alt="" loading="lazy" className="mb-2 h-14 w-full rounded-2xl object-cover" />
-                  {b.label}
+                  <span
+                    className={`mb-2 block h-14 rounded-2xl ${c.id === 'none' ? 'border-2 border-dashed border-black/25 bg-(--page)' : `cover-${c.id}`}`}
+                  />
+                  {c.label}
                 </button>
               ))}
+              {coverPhoto ? (
+                <button
+                  type="button"
+                  className="pick"
+                  aria-pressed={theme.header_cover === 'photo'}
+                  onClick={() => set({ header_cover: 'photo' })}
+                >
+                  <img src={coverPhoto} alt="" className="mb-2 h-14 w-full rounded-2xl object-cover" />
+                  Foto
+                </button>
+              ) : (
+                <label className="pick relative cursor-pointer focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
+                  <span className="mb-2 grid h-14 place-items-center rounded-2xl bg-white">
+                    <ImagePlus size={22} aria-hidden />
+                  </span>
+                  Enviar foto
+                  <FileInput onPick={pickCover} />
+                </label>
+              )}
             </div>
-            <UploadButton onPick={setCoverFile}>Enviar foto de capa</UploadButton>
+            {coverPhoto ? <UploadButton onPick={pickCover}>Trocar foto da capa</UploadButton> : null}
           </Group>
           <Group title="Logo">
             <div className="flex flex-wrap items-center gap-3">
@@ -388,16 +414,22 @@ function UploadButton({ onPick, children }: { onPick: (file: File) => void; chil
     <label className="btn btn-quiet relative mt-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink [.flex>&]:mt-0">
       <ImagePlus size={18} aria-hidden />
       {children}
-      <input
-        type="file"
-        accept="image/*"
-        className="sr-only"
-        onChange={(e) => {
-          const file = e.target.files?.[0]
-          if (file) onPick(file)
-          e.target.value = ''
-        }}
-      />
+      <FileInput onPick={onPick} />
     </label>
+  )
+}
+
+function FileInput({ onPick }: { onPick: (file: File) => void }) {
+  return (
+    <input
+      type="file"
+      accept="image/*"
+      className="sr-only"
+      onChange={(e) => {
+        const file = e.target.files?.[0]
+        if (file) onPick(file)
+        e.target.value = ''
+      }}
+    />
   )
 }
