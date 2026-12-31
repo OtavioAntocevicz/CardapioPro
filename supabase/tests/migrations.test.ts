@@ -70,7 +70,8 @@ beforeAll(async () => {
       as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
     create table storage.buckets (id text primary key, name text, public boolean,
       file_size_limit bigint, allowed_mime_types text[]);
-    create table storage.objects (id uuid default gen_random_uuid(), bucket_id text, name text);
+    create table storage.objects (id uuid default gen_random_uuid(), bucket_id text, name text,
+      metadata jsonb, created_at timestamptz default now());
     alter table storage.objects enable row level security;
     grant usage on schema public, auth, storage to anon, authenticated;
     alter default privileges in schema public grant all on tables to anon, authenticated;
@@ -373,6 +374,7 @@ describe('administração', () => {
       'select * from public.admin_list_restaurants()',
       'select public.admin_overview()',
       'select * from public.admin_list_accounts()',
+      'select public.admin_space()',
       `select public.admin_transfer_restaurant('${r.id}', 'outro@x')`,
     ]) {
       await expect(rows(sql)).rejects.toThrow(/forbidden/)
@@ -402,6 +404,35 @@ describe('administração', () => {
     })
     expect(accounts.find((a) => a.email === 'outro@x')).toMatchObject({ restaurants: [] })
     expect(accounts.find((a) => a.email === 'admin@x')).toMatchObject({ is_admin: true })
+  })
+
+  it('admin vê o espaço ocupado, por restaurante, e as fotos sem uso', async () => {
+    const r = await newRestaurant()
+    const [dish] = await addProducts(r, null, 1)
+    await as('postgres')
+    const url = (file: string) => `https://x.supabase.co/storage/v1/object/public/product-images/${r.id}/${file}`
+    await db.exec(`
+      update public.products set image_url = '${url('a-g.jpg')}' where id = '${dish.id}';
+      update public.restaurants set theme = '{"logo_url": "${url('branding/logo.webp')}"}' where id = '${r.id}';
+      insert into storage.objects (bucket_id, name, metadata, created_at)
+      select 'product-images', name, '{"size": 1000}', now() - age::interval from (values
+        ('${r.id}/a-g.jpg', '2 days'), ('${r.id}/a-p.jpg', '2 days'), ('${r.id}/branding/logo.webp', '2 days'),
+        ('${r.id}/trocada-g.jpg', '2 days'), ('${r.id}/enviando-g.jpg', '1 minute'), ('apagado/b.jpg', '2 days')
+      ) f(name, age);
+    `)
+    await as('authenticated', ADMIN)
+    const [{ s }] = await rows<{ s: Record<string, unknown> }>('select public.admin_space() s')
+    await as('postgres')
+    await db.exec('delete from storage.objects')
+    expect(s).toMatchObject({
+      files_bytes: 6000,
+      files_count: 6,
+      unused_bytes: 2000,
+      unused_count: 2,
+      restaurants: [{ id: r.id, name: 'Boteco', bytes: 5000, files: 5 }],
+    })
+    expect(s.database_bytes).toBeGreaterThan(0)
+    expect(s.tables).toContainEqual({ name: 'products', bytes: expect.any(Number) })
   })
 
   it('admin não cria restaurante', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPrice, parsePrice, priceToInput } from './format'
+import { formatBytes, formatPrice, parsePrice, priceToInput } from './format'
 
 describe('formatPrice', () => {
   it('formata valor em real (pt-BR)', () => {
@@ -39,4 +39,14 @@ describe('parsePrice', () => {
   it('o valor do campo de edição volta igual', () => {
     for (const n of [0, 7, 38.9, 1234.5]) expect(parsePrice(priceToInput(n))).toBe(n)
   })
+})
+
+describe('formatBytes', () => {
+  it.each([
+    [0, '0 KB'],
+    [8_192, '8 KB'],
+    [27_400_000, '27,4 MB'],
+    [500_000_000, '500 MB'],
+    [1_000_000_000, '1 GB'],
+  ])('%d vira %s', (bytes, text) => expect(formatBytes(bytes)).toBe(text))
 })
