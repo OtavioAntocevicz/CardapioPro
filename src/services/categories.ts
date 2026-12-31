@@ -1,12 +1,11 @@
 import type { Category } from '@/types/database'
-import { getSupabase, getSupabasePublic } from './supabase'
+import { getSupabase } from './supabase'
 
 export async function fetchCategories(
   restaurantId: string,
   menuId?: string,
-  opts?: { asPublicVisitor?: boolean },
 ): Promise<Category[]> {
-  const supabase = opts?.asPublicVisitor ? getSupabasePublic() : getSupabase()
+  const supabase = getSupabase()
   let query = supabase
     .from('categories')
     .select('*')

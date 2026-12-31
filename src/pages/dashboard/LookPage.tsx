@@ -22,12 +22,13 @@ import {
   type ThemeProductLayout,
 } from '@/types/theme'
 import { errorMessage } from '@/utils/errors'
+import { GOOGLE_FONT_IDS, loadThemeFont } from '@/utils/themeFonts'
 import { parseRestaurantTheme, resolveMenuTone, themeFontStack } from '@/utils/menuTheme'
 import { parseOpeningHours } from '@/utils/openingHours'
 import { sanitizeSocialUrlForSave, validateSocialUrl } from '@/utils/socialUrl'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Check, ImagePlus } from 'lucide-react'
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 type Swatch = { value: string; label: string }
@@ -46,6 +47,13 @@ const BACKGROUNDS: Swatch[] = [
   { value: '#fbeee4', label: 'Pêssego claro' },
   { value: '#e8efe6', label: 'Verde claro' },
   { value: '#181715', label: 'Preto' },
+]
+const SURFACES: Swatch[] = [
+  { value: '#ffffff', label: 'Branco' },
+  { value: '#f1efec', label: 'Cinza quente' },
+  { value: '#fbeee4', label: 'Pêssego claro' },
+  { value: '#e8efe6', label: 'Verde claro' },
+  { value: '#2f2e2c', label: 'Grafite' },
 ]
 const FONTS: { id: ThemeFontId; label: string }[] = [
   { id: 'rethink', label: 'Rethink' },
@@ -97,6 +105,9 @@ export function LookPage() {
   const restaurant = useMyRestaurant()
   const qc = useQueryClient()
   const menu = useMyMenu(restaurant.id)
+  // As opções de letra aparecem escritas com a própria fonte.
+  useEffect(() => GOOGLE_FONT_IDS.forEach(loadThemeFont), [])
+
   const canSave = getPlanLimits(restaurant).allowCustomization
   const [saved, setSaved] = useState(() => startingTheme(restaurant))
   const [theme, setTheme] = useState(saved)
@@ -185,12 +196,20 @@ export function LookPage() {
           <Group title="Cor de destaque">
             <Colors options={ACCENTS} value={theme.accent_color} onChange={(accent_color) => set({ accent_color })} />
           </Group>
-          <Group title="Fundo">
+          <Group title="Fundo da página">
             <Colors
               options={BACKGROUNDS}
               value={theme.background_color}
               onChange={(background_color) => set({ background_color, text_color: '' })}
             />
+          </Group>
+          <Group title="Bloco dos pratos">
+            <Colors
+              options={SURFACES}
+              value={theme.surface_color}
+              onChange={(surface_color) => set({ surface_color, text_color: '' })}
+            />
+            <p className="mt-3 text-muted">A cor do texto se ajusta sozinha para dar para ler.</p>
           </Group>
           <Group title="Letra dos nomes">
             <div className={OPTIONS}>

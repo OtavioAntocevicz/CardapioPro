@@ -9,7 +9,7 @@ export const LEGAL: {
   document: string | null
   contactEmail: string | null
 } = {
-  updatedAt: '30 de dezembro de 2026',
+  updatedAt: '31 de dezembro de 2026',
   companyName: 'Otavio Antocevicz',
   document: null,
   contactEmail: 'otavioantocevicz@gmail.com',

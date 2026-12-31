@@ -41,12 +41,17 @@ export function pickContrastTextColor(background: string): string {
   return [INK, '#ffffff'].find((color) => contrastRatio(color, background) >= 4.5) ?? '#000000'
 }
 
-/** Leva a cor em direção ao branco (255) ou ao preto (0). */
-function shift(hex: string, target: 0 | 255, amount: number): string {
+/** `amount` de `hex` e o resto de `other`. */
+function mix(hex: string, other: string, amount: number): string {
+  const b = channels(other)
   return `#${channels(hex)
-    .map((c) => Math.round(c + (target - c) * amount).toString(16).padStart(2, '0'))
+    .map((c, i) => Math.round(c * amount + b[i] * (1 - amount)).toString(16).padStart(2, '0'))
     .join('')}`
 }
+
+/** Leva a cor em direção ao branco (255) ou ao preto (0). */
+const shift = (hex: string, target: 0 | 255, amount: number) =>
+  mix(target ? '#ffffff' : '#000000', hex, amount)
 
 const FONT_STACK: Record<ThemeFontId, string> = {
   rethink: '"Rethink Sans Variable", system-ui, sans-serif',
@@ -75,6 +80,10 @@ const COVERS: ThemeCover[] = ['none', 'color', 'gradient', 'check', 'photo']
 
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 
+/** Antes o bloco dos pratos não tinha cor própria: seguia o fundo. Mantém quem salvou assim. */
+const oldSurface = (background: string) =>
+  relativeLuminance(background) < 0.12 ? shift(background, 255, 0.1) : '#ffffff'
+
 /** Lê o JSON salvo, trocando o que faltar ou estiver inválido pelo padrão. */
 export function parseRestaurantTheme(raw: unknown): RestaurantTheme {
   const base = DEFAULT_RESTAURANT_THEME
@@ -83,10 +92,12 @@ export function parseRestaurantTheme(raw: unknown): RestaurantTheme {
   const banner = text(o.header_banner_url) || null
   // Antes havia só a foto: quem tem uma continua com ela.
   const cover = COVERS.find((c) => c === o.header_cover) ?? (banner ? 'photo' : 'none')
+  const background = normalizeHex(text(o.background_color)) ?? base.background_color
   const font = [o.heading_font_family, o.font_family].find(isFont)
   return {
     enabled: Boolean(o.enabled),
-    background_color: normalizeHex(text(o.background_color)) ?? base.background_color,
+    background_color: background,
+    surface_color: normalizeHex(text(o.surface_color)) ?? oldSurface(background),
     text_color: normalizeHex(text(o.text_color)) ?? '',
     accent_color: normalizeHex(text(o.accent_color)) ?? base.accent_color,
     heading_font_family: font ?? base.heading_font_family,
@@ -110,6 +121,8 @@ export type MenuTone = {
   surface: string
   /** Texto sobre a superfície dos pratos. */
   text: string
+  /** Descrições e detalhes: mais claro que `text` onde ainda dá para ler. */
+  muted: string
   accent: string
   accentFg: string
   /** Segunda cor das capas. Afasta-se de `accentFg`, para o nome continuar legível. */
@@ -126,18 +139,22 @@ function shadeOf(accent: string, fg: string): string {
 export function resolveMenuTone(saved: RestaurantTheme): MenuTone {
   const theme = saved.enabled ? saved : DEFAULT_RESTAURANT_THEME
   const background = theme.background_color
-  const dark = relativeLuminance(background) < 0.12
-  const surface = dark ? shift(background, 255, 0.1) : '#ffffff'
+  const surface = theme.surface_color
   // A cor de texto escolhida em versões antigas só vale onde dá para ler.
   const chosen = theme.text_color
   const legible =
     chosen && contrastRatio(chosen, background) >= 4.5 && contrastRatio(chosen, surface) >= 4.5
+  const onSurface = legible
+    ? chosen
+    : ([INK, PAPER_TEXT].find((c) => contrastRatio(c, surface) >= 4.5) ?? pickContrastTextColor(surface))
+  const soft = mix(onSurface, surface, 0.74)
   const accentFg = pickContrastTextColor(theme.accent_color)
   return {
     background,
     onBackground: legible ? chosen : pickContrastTextColor(background),
     surface,
-    text: legible ? chosen : dark ? PAPER_TEXT : INK,
+    text: onSurface,
+    muted: contrastRatio(soft, surface) >= 4.5 ? soft : onSurface,
     accent: theme.accent_color,
     accentFg,
     accentShade: shadeOf(theme.accent_color, accentFg),

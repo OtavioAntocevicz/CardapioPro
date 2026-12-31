@@ -7,7 +7,10 @@ export type MenuProduct = Pick<
 export type MenuSection = { id: string; label: string; items: MenuProduct[] }
 
 /** Pratos no ar, agrupados na ordem das categorias. Os sem categoria ficam por último. */
-export function menuSections(categories: Category[], products: Product[]): MenuSection[] {
+export function menuSections(
+  categories: Pick<Category, 'id' | 'name'>[],
+  products: (MenuProduct & Pick<Product, 'category_id' | 'is_available'>)[],
+): MenuSection[] {
   const available = products.filter((p) => p.is_available)
   const known = new Set(categories.map((c) => c.id))
   return [

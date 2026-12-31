@@ -12,8 +12,10 @@ import { resolveMenuTone } from '@/utils/menuTheme'
 import { clock, dayText, openStatus, WEEKDAYS, type OpeningHours } from '@/utils/openingHours'
 import { orderTotal } from '@/utils/order'
 import { formatPhone, whatsappUrl } from '@/utils/phone'
+import { smallPhoto } from '@/utils/photo'
 import { BADGE_LABELS } from '@/utils/productBadges'
 import { normalizeHttpUrl } from '@/utils/socialUrl'
+import { loadThemeFont } from '@/utils/themeFonts'
 import { AtSign, Link2, MapPin, MessageCircle, Phone, Plus, Search, X } from 'lucide-react'
 import {
   useEffect,
@@ -83,6 +85,8 @@ export function MenuView({
   const order = useOrder({ restaurant, products, cart, status, preview })
 
   const tone = resolveMenuTone(theme)
+  const font = theme.enabled ? theme.heading_font_family : 'rethink'
+  useEffect(() => loadThemeFont(font), [font])
   const cover = theme.enabled ? theme.header_cover : 'none'
   const logo = theme.enabled && theme.header_display === 'logo' ? theme.logo_url : null
   const layout = theme.enabled ? theme.product_layout : 'list'
@@ -95,6 +99,9 @@ export function MenuView({
     .filter((s) => selected === 'all' || s.id === selected)
     .map((s) => ({ ...s, items: q ? s.items.filter((p) => matches(p, q)) : s.items }))
     .filter((s) => s.items.length > 0)
+
+  // Fotos que já aparecem ao abrir: carregam sem esperar a tela ser montada.
+  const first = new Set(preview ? [] : visible.flatMap((s) => s.items).slice(0, 4).map((p) => p.id))
 
   const seen = typeof open === 'object' && open ? products.find((p) => p.id === open.product) : undefined
   // No computador o pedido já está ao lado, então não abre por cima.
@@ -120,6 +127,7 @@ export function MenuView({
           '--on-page': tone.onBackground,
           '--surface': tone.surface,
           '--text': tone.text,
+          '--muted': tone.muted,
           '--accent': tone.accent,
           '--accent-fg': tone.accentFg,
           '--accent-shade': tone.accentShade,
@@ -131,7 +139,7 @@ export function MenuView({
         <header className={`menu-top ${cover === 'none' ? '' : 'menu-has-cover'}`}>
           {cover === 'none' ? null : (
             <div className={`menu-cover cover-${cover}`}>
-              {cover === 'photo' ? <img src={theme.header_banner_url ?? ''} alt="" /> : null}
+              {cover === 'photo' ? <img src={theme.header_banner_url ?? ''} alt="" fetchPriority="high" /> : null}
             </div>
           )}
           <div className="menu-top-row">
@@ -184,7 +192,7 @@ export function MenuView({
                     listRef.current?.scrollTo?.({ top: 0 })
                   }}
                 >
-                  {photo ? <img src={photo} alt="" /> : null}
+                  {photo ? <img src={smallPhoto(photo)} alt="" /> : null}
                   {s.label}
                 </button>
               )
@@ -202,6 +210,7 @@ export function MenuView({
                     key={p.id}
                     product={p}
                     layout={layout}
+                    loading={first.has(p.id) ? 'eager' : 'lazy'}
                     showBadge={!theme.enabled || theme.show_product_badges}
                     orders={orders}
                     quantity={cart.quantityOf(p.id)}
@@ -347,6 +356,7 @@ function Contact({ icon, href, children }: { icon: ReactNode; href: string; chil
 type DishProps = {
   product: MenuProduct
   layout: RestaurantTheme['product_layout']
+  loading: 'eager' | 'lazy'
   showBadge: boolean
   orders: boolean
   quantity: number
@@ -354,12 +364,12 @@ type DishProps = {
   onSee: () => void
 }
 
-function Dish({ product: p, layout, showBadge, orders, quantity, onQuantity, onSee }: DishProps) {
+function Dish({ product: p, layout, loading, showBadge, orders, quantity, onQuantity, onSee }: DishProps) {
   return (
     <article className="menu-dish">
       {p.image_url && layout === 'cards' ? (
         <div className="menu-dish-photo">
-          <img src={p.image_url} alt="" loading="lazy" />
+          <img src={p.image_url} alt="" loading={loading} />
         </div>
       ) : null}
       <div>
@@ -373,7 +383,7 @@ function Dish({ product: p, layout, showBadge, orders, quantity, onQuantity, onS
         <p className="menu-dish-price tabular-nums">{formatPrice(Number(p.price))}</p>
       </div>
       <div className={`menu-dish-side ${orders ? '' : 'menu-noorder'}`}>
-        {p.image_url && layout === 'list' ? <img src={p.image_url} alt="" loading="lazy" /> : null}
+        {p.image_url && layout === 'list' ? <img src={smallPhoto(p.image_url)} alt="" loading={loading} /> : null}
         {!orders ? null : quantity > 0 ? (
           <Quantity name={p.name} quantity={quantity} onChange={onQuantity} />
         ) : (
