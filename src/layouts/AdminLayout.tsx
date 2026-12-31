@@ -10,7 +10,7 @@ export function AdminLayout() {
     <PanelShell
       admin
       items={[
-        { to: '/admin', label: 'Resumo', icon: ChartNoAxesColumn },
+        { to: '/admin', label: 'Resumo', icon: ChartNoAxesColumn, also: '/admin/espaco' },
         { to: '/admin/restaurantes', label: 'Restaurantes', icon: Store },
         { to: '/admin/contas', label: 'Contas', icon: Users },
         { to: '/admin/chamados', label: 'Chamados', icon: LifeBuoy, count: data?.open_tickets },

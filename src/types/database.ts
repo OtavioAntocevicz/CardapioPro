@@ -123,6 +123,18 @@ export interface AdminAccount {
   }[]
 }
 
+export interface AdminSpace {
+  database_bytes: number
+  files_bytes: number
+  files_count: number
+  /** Fotos que nenhum prato, logo ou capa usa mais. */
+  unused_bytes: number
+  unused_count: number
+  tables: { name: string; bytes: number }[]
+  /** Os 20 que mais ocupam. */
+  restaurants: { id: string; name: string; bytes: number; files: number }[]
+}
+
 export interface AdminOverview {
   accounts: number
   accounts_without_restaurant: number

@@ -1,18 +1,21 @@
 import { buttonClass } from '@/components/ui/buttonClass'
 import { PageError, PageLoading } from '@/components/ui/PageState'
+import { spaceUsage } from '@/config/freeLimits'
 import { PRO_MONTHLY_PRICE } from '@/data/plans'
-import { fetchAdminOverview, fetchAdminRestaurants, fetchRecentPlanChanges } from '@/services/admin'
+import { fetchAdminOverview, fetchAdminRestaurants, fetchAdminSpace, fetchRecentPlanChanges } from '@/services/admin'
 import { formatDate } from '@/utils/date'
 import { formatPrice } from '@/utils/format'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { SiteUsageBar } from './SiteUsageBar'
+import { SpaceMeters } from './SpaceMeters'
 import { auditText, isPaying, planSituation } from './planStatus'
 
 export function AdminOverviewPage() {
   const overviewQuery = useQuery({ queryKey: ['admin-overview'], queryFn: fetchAdminOverview })
   const restaurantsQuery = useQuery({ queryKey: ['admin-restaurants'], queryFn: fetchAdminRestaurants })
   const changesQuery = useQuery({ queryKey: ['admin-audit', 'recent'], queryFn: fetchRecentPlanChanges })
+  const spaceQuery = useQuery({ queryKey: ['admin-space'], queryFn: fetchAdminSpace })
 
   if (overviewQuery.isError || restaurantsQuery.isError) {
     return <PageError error={overviewQuery.error ?? restaurantsQuery.error} />
@@ -40,6 +43,9 @@ export function AdminOverviewPage() {
           r.subscription_status !== 'canceled',
       )
       .map(({ r, s }) => ({ to: `/admin/restaurantes/${r.id}`, title: r.name, text: s.text })),
+    ...(spaceQuery.data ? spaceUsage(spaceQuery.data) : [])
+      .filter((u) => u.near)
+      .map((u) => ({ to: '/admin/espaco', title: `${u.label} perto do limite`, text: u.warning })),
     ...(overview.open_tickets > 0
       ? [{ to: '/admin/chamados', title: 'Chamados', text: `${overview.open_tickets} sem resposta final` }]
       : []),
@@ -76,6 +82,20 @@ export function AdminOverviewPage() {
           ) : null}
         </section>
       ))}
+
+      <section className="card">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2>Espaço usado</h2>
+          <Link to="/admin/espaco" className="text-link inline-flex min-h-11 items-center">
+            Ver detalhes
+          </Link>
+        </div>
+        {spaceQuery.data ? <SpaceMeters space={spaceQuery.data} /> : null}
+        {spaceQuery.isPending ? <p className="text-muted">Carregando.</p> : null}
+        {spaceQuery.isError ? (
+          <PageError error={spaceQuery.error} onRetry={() => void spaceQuery.refetch()} />
+        ) : null}
+      </section>
 
       <section className="card [--c:6]">
         <h2>Precisa de você</h2>

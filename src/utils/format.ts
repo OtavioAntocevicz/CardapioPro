@@ -22,3 +22,9 @@ export function parsePrice(input: string): number | null {
 export function priceToInput(n: number): string {
   return n.toFixed(2).replace('.', ',')
 }
+
+/** Tamanho em KB, MB ou GB, contados de mil em mil como nos limites do Supabase. */
+export function formatBytes(bytes: number): string {
+  const [size, unit] = bytes >= 1e9 ? [1e9, 'GB'] : bytes >= 1e6 ? [1e6, 'MB'] : [1e3, 'KB']
+  return `${(bytes / size).toLocaleString('pt-BR', { maximumFractionDigits: unit === 'KB' ? 0 : 1 })} ${unit}`
+}

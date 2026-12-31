@@ -1,8 +1,8 @@
+import { WARN_AT_PERCENT } from '@/config/freeLimits'
 import { fetchSiteUsage } from '@/services/admin'
 import { errorMessage } from '@/utils/errors'
 import { useQuery } from '@tanstack/react-query'
 
-const WARN_AT = 70
 const DOTS = 40
 
 const count = (n: number) => n.toLocaleString('pt-BR')
@@ -32,7 +32,7 @@ export function SiteUsageBar() {
   }
 
   const percent = Math.min(100, (data.today / data.limit) * 100)
-  const near = Math.max(data.today, data.recentPeak) >= (data.limit * WARN_AT) / 100
+  const near = Math.max(data.today, data.recentPeak) >= (data.limit * WARN_AT_PERCENT) / 100
 
   return (
     <section className="card card-ink flex flex-col justify-between gap-[18px] [--c:6]">

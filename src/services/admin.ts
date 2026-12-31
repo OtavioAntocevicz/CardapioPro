@@ -3,6 +3,7 @@ import type {
   AdminAuditLog,
   AdminOverview,
   AdminRestaurant,
+  AdminSpace,
   ClientError,
   Plan,
   SubscriptionStatus,
@@ -19,6 +20,12 @@ export async function fetchAdminOverview(): Promise<AdminOverview> {
   const { data, error } = await getSupabase().rpc('admin_overview')
   if (error) throw error
   return data as AdminOverview
+}
+
+export async function fetchAdminSpace(): Promise<AdminSpace> {
+  const { data, error } = await getSupabase().rpc('admin_space')
+  if (error) throw error
+  return data as AdminSpace
 }
 
 export type SiteUsage = { limit: number; today: number; recentPeak: number }
