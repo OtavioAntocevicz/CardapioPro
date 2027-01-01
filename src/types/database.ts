@@ -112,6 +112,12 @@ export interface AdminRestaurant {
   visits_30_days: number
 }
 
+export interface RestaurantNote {
+  restaurant_id: string
+  body: string
+  updated_at: string
+}
+
 export interface AdminActivity {
   accounts: { id: string; whatsapp: string | null; last_seen_at: string | null }[]
   restaurants: { id: string; owner_id: string; visits_today: number; visits_30_days: number }[]
