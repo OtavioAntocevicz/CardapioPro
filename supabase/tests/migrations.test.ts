@@ -548,6 +548,22 @@ describe('administração', () => {
     expect(await rows(`select id from public.restaurants where slug = 'de-saida'`)).toEqual([])
   })
 
+  it('só o admin lê e escreve as anotações do restaurante', async () => {
+    const r = await newRestaurant()
+    const write = (body: string) =>
+      db.exec(`insert into public.restaurant_notes (restaurant_id, body) values ('${r.id}', '${body}')
+        on conflict (restaurant_id) do update set body = excluded.body`)
+    await as('authenticated', ADMIN)
+    await write('Fechado por R$ 30')
+    await write('Indicação do João')
+    expect(await rows('select body from public.restaurant_notes')).toEqual([{ body: 'Indicação do João' }])
+    await as('authenticated', OWNER)
+    expect(await rows('select body from public.restaurant_notes')).toEqual([])
+    await expect(write('x')).rejects.toThrow(/row-level security/)
+    await as('anon')
+    await expect(rows('select body from public.restaurant_notes')).rejects.toThrow(/permission denied/)
+  })
+
   it('admin não cria restaurante', async () => {
     await as('authenticated', ADMIN)
     await expect(newRestaurant('do-admin')).rejects.toThrow(/platform admin/)

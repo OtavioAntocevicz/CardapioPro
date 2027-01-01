@@ -17,6 +17,7 @@ export function PrivacyPage() {
           <li>Nome do restaurante, cardápios, categorias, pratos, preços, fotos e links de redes sociais que você cadastrar.</li>
           <li>Endereço, telefone, WhatsApp e horário do restaurante, se você preencher.</li>
           <li>WhatsApp e mensagem, quando você abre um chamado no Suporte ou pede um plano.</li>
+          <li>Anotações nossas sobre o atendimento e o que foi combinado com você.</li>
           <li>Plano contratado e o histórico de mudanças de plano.</li>
         </ul>
         <p>

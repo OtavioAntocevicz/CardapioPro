@@ -8,6 +8,7 @@ import type {
   AdminSpace,
   ClientError,
   Plan,
+  RestaurantNote,
   SubscriptionStatus,
 } from '@/types/database'
 import { removeFiles } from './storage'
@@ -147,6 +148,23 @@ export async function transferRestaurant(restaurantId: string, email: string): P
     p_email: email,
   })
   if (error) throw new Error(TRANSFER_ERRORS[error.message] ?? error.message)
+}
+
+export async function fetchRestaurantNote(restaurantId: string): Promise<RestaurantNote | null> {
+  const { data, error } = await getSupabase()
+    .from('restaurant_notes')
+    .select('*')
+    .eq('restaurant_id', restaurantId)
+    .maybeSingle()
+  if (error) throw error
+  return data as RestaurantNote | null
+}
+
+export async function saveRestaurantNote(restaurantId: string, body: string): Promise<void> {
+  const { error } = await getSupabase()
+    .from('restaurant_notes')
+    .upsert({ restaurant_id: restaurantId, body, updated_at: new Date().toISOString() })
+  if (error) throw error
 }
 
 export async function fetchAuditLogs(restaurantId: string): Promise<AdminAuditLog[]> {

@@ -14,6 +14,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, MessageCircle } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { NotesCard } from './NotesCard'
 import { ownerChat } from './ownerContact'
 import { auditText, planSituation, SITUATION_TAG, STATUS_OPTIONS } from './planStatus'
 
@@ -76,6 +77,8 @@ function RestaurantDetail({ restaurant: r }: { restaurant: AdminRestaurant }) {
       </header>
 
       <OwnerCard restaurant={r} />
+
+      <NotesCard restaurantId={r.id} />
 
       <PlanForm key={`${r.plan}-${r.subscription_status}-${r.current_period_end}`} restaurant={r} />
 

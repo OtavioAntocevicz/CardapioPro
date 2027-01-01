@@ -6,7 +6,7 @@ Análise de 31/12/2026, feita lendo as telas de `/admin`, as funções do banco 
 
 | Itens | Situação |
 | --- | --- |
-| 2, 4, 6, 8, 9, 11 | Feitos |
+| 2, 4, 6, 8, 9, 10, 11 | Feitos |
 | 1 (pagamentos), 3 (cópia de segurança), 5 (ver como o cliente) | Adiados por decisão do dono do projeto |
 | 7 (funil) | Descartado: o cadastro é curto |
 

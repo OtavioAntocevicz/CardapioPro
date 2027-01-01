@@ -16,6 +16,7 @@ const TABLES: Record<string, string> = {
   products: 'Pratos',
   support_notifications: 'Chamados',
   menu_visits: 'Acessos aos cardápios',
+  restaurant_notes: 'Anotações',
   client_errors: 'Erros do site',
   admin_audit_logs: 'Histórico de planos',
   platform_admins: 'Administradores',
